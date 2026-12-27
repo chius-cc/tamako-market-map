@@ -7,7 +7,7 @@ import { EVENTS_EN, EVENTS_JA } from "../i18n/eventsI18n";
 import { LOCATIONS_EN } from "../i18n/locationsI18n";
 import type {
   FilterState,
-  MapViewMode,
+  Location,
   StoryEvent,
   WorkKind,
 } from "../types/tamako";
@@ -60,6 +60,7 @@ export function eventMatchesQuery(event: StoryEvent, rawQuery: string): boolean 
   if (!q) return true;
 
   const ep = EPISODE_MAP[event.episodeId];
+  const stageLoc = LOCATION_MAP[event.worldStageId];
   const arcadeLoc = event.arcadeLocationId
     ? LOCATION_MAP[event.arcadeLocationId]
     : undefined;
@@ -78,6 +79,7 @@ export function eventMatchesQuery(event: StoryEvent, rawQuery: string): boolean 
   const evEn = EVENTS_EN[event.id];
   const evJa = EVENTS_JA[event.id];
   const epEn = EPISODES_EN[event.episodeId];
+  const stageEn = LOCATIONS_EN[event.worldStageId]?.name ?? "";
   const arcadeEn = event.arcadeLocationId
     ? LOCATIONS_EN[event.arcadeLocationId]?.name ?? ""
     : "";
@@ -107,6 +109,9 @@ export function eventMatchesQuery(event: StoryEvent, rawQuery: string): boolean 
     ep?.titleJa ?? "",
     epEn?.shortLabel ?? "",
     epEn?.title ?? "",
+    stageLoc?.nameZh ?? "",
+    stageLoc?.nameJa ?? "",
+    stageEn,
     arcadeLoc?.nameZh ?? "",
     arcadeLoc?.nameJa ?? "",
     arcadeEn,
@@ -136,8 +141,7 @@ export function filterEvents(
 }
 
 /**
- * Counts events per episode taking character + query + work filters into account
- * (excluding episodeIds itself so users can see how many matches each episode has).
+ * Counts events per episode taking character + query + work filters into account.
  */
 export function countByEpisode(
   events: StoryEvent[],
@@ -179,30 +183,93 @@ export function countByCharacter(
   return counts;
 }
 
-export function getLocationEvents(
+export function getStageEvents(
   events: StoryEvent[],
-  locationId: string,
-  view: MapViewMode
+  stageId: string
 ): StoryEvent[] {
-  return events.filter((event) =>
-    view === "arcade"
-      ? event.arcadeLocationId === locationId
-      : event.kyotoLocationId === locationId
-  );
+  return events.filter((event) => event.worldStageId === stageId);
 }
 
-export function getPreferredViewForEvent(
-  event: StoryEvent,
-  currentView: MapViewMode
-): { view: MapViewMode; locationId: string | undefined } {
-  if (currentView === "arcade" && event.arcadeLocationId) {
-    return { view: "arcade", locationId: event.arcadeLocationId };
-  }
-  if (currentView === "kyoto" && event.kyotoLocationId) {
-    return { view: "kyoto", locationId: event.kyotoLocationId };
-  }
-  if (event.arcadeLocationId) {
-    return { view: "arcade", locationId: event.arcadeLocationId };
-  }
-  return { view: "kyoto", locationId: event.kyotoLocationId };
+export interface UnfoldedPinPosition {
+  event: StoryEvent;
+  x: number;
+  y: number;
+  anchorX: number;
+  anchorY: number;
+}
+
+const FAN_PATTERNS: Record<number, [number, number][]> = {
+  1: [[0, 0]],
+  2: [
+    [-0.78, -0.22],
+    [0.78, 0.22],
+  ],
+  3: [
+    [0, -0.78],
+    [-0.78, 0.44],
+    [0.78, 0.44],
+  ],
+  4: [
+    [-0.74, -0.56],
+    [0.74, -0.56],
+    [-0.74, 0.56],
+    [0.74, 0.56],
+  ],
+  5: [
+    [0, -0.84],
+    [-0.86, -0.18],
+    [0.86, -0.18],
+    [-0.6, 0.68],
+    [0.6, 0.68],
+  ],
+  6: [
+    [-0.74, -0.76],
+    [0.74, -0.76],
+    [-0.96, 0],
+    [0.96, 0],
+    [-0.74, 0.76],
+    [0.74, 0.76],
+  ],
+};
+
+/**
+ * Computes collision-free world coordinates for unfolded scene pins belonging
+ * to a single stage so multiple scenes inside the same shop/school stay distinct.
+ */
+export function computeUnfoldedPinPositions(
+  stage: Location,
+  stageEvents: StoryEvent[],
+  viewScale = 1
+): UnfoldedPinPosition[] {
+  const anchor = stage.worldCoord;
+  if (!anchor || stageEvents.length === 0) return [];
+
+  const spreadBoost =
+    viewScale > 0 && viewScale < 0.88
+      ? Math.min(1.88, 0.88 / Math.max(0.35, viewScale))
+      : 1;
+  const radius = (stage.pinFanRadius ?? 86) * spreadBoost;
+  const preset = FAN_PATTERNS[stageEvents.length];
+
+  return stageEvents.map((event, idx) => {
+    let dx = 0;
+    let dy = 0;
+    if (preset && preset[idx]) {
+      dx = Math.round(preset[idx][0] * radius);
+      dy = Math.round(preset[idx][1] * radius);
+    } else if (stageEvents.length > 1) {
+      const angle = (idx / stageEvents.length) * Math.PI * 2 - Math.PI / 2;
+      dx = Math.round(Math.cos(angle) * radius * 1.15);
+      dy = Math.round(Math.sin(angle) * radius * 1.15);
+    }
+    const x = Math.max(90, Math.min(2310, anchor.x + dx));
+    const y = Math.max(90, Math.min(1510, anchor.y + dy));
+    return {
+      event,
+      x,
+      y,
+      anchorX: anchor.x,
+      anchorY: anchor.y,
+    };
+  });
 }

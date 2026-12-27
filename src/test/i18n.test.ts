@@ -3,7 +3,6 @@ import { CHARACTERS } from "../data/characters";
 import { EPISODES } from "../data/episodes";
 import { STORY_EVENTS } from "../data/events";
 import { LOCATIONS } from "../data/locations";
-import { getMapLabelExpression } from "../data/tamakoMapStyle";
 import {
   localizeCharacter,
   localizeEpisode,
@@ -57,7 +56,7 @@ describe("Trilingual (zh / en / ja) coverage & localization", () => {
     }
   });
 
-  it("provides complete English and Japanese translations for all 28 locations", () => {
+  it("provides complete English and Japanese translations for all locations & postcard insets", () => {
     for (const spot of LOCATIONS) {
       expect(
         LOCATIONS_EN[spot.id],
@@ -117,15 +116,16 @@ describe("Trilingual (zh / en / ja) coverage & localization", () => {
     ).toBe(true);
   });
 
-  it("serializes and parses ?lang= URL parameter and MapLibre label expressions", () => {
+  it("serializes and parses ?lang= URL parameter and provides complete UI messages", () => {
     for (const locale of LOCALES) {
       expect(UI_MESSAGES[locale].brandTitle.length).toBeGreaterThan(0);
-      expect(Array.isArray(getMapLabelExpression(locale))).toBe(true);
+      expect(Object.keys(UI_MESSAGES[locale].zoneCaptions)).toHaveLength(5);
+      expect(UI_MESSAGES[locale].charCoStarBtn.length).toBeGreaterThan(0);
     }
 
     const qsEn = serializeUrlState({
       lang: "en",
-      view: "kyoto",
+      zone: "kamogawa",
       filter: DEFAULT_FILTER_STATE,
       eventId: null,
     });
@@ -134,7 +134,7 @@ describe("Trilingual (zh / en / ja) coverage & localization", () => {
 
     const qsJa = serializeUrlState({
       lang: "ja",
-      view: "arcade",
+      zone: "all",
       filter: DEFAULT_FILTER_STATE,
       eventId: null,
     });

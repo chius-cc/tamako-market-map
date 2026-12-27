@@ -2,6 +2,14 @@ export type Locale = "zh" | "en" | "ja";
 
 export type WorkKind = "tv" | "movie" | "short";
 
+export type WorldZone =
+  | "all"
+  | "arcade"
+  | "kamogawa"
+  | "school"
+  | "station"
+  | "postcards";
+
 export type WagashiTone =
   | "sakura"
   | "apricot"
@@ -61,7 +69,8 @@ export type LocationArea =
   | "demachi"
   | "kamogawa"
   | "fujinomori"
-  | "central";
+  | "central"
+  | "postcards";
 
 export type LocationKind =
   | "home"
@@ -70,7 +79,8 @@ export type LocationKind =
   | "bath"
   | "school"
   | "station"
-  | "shrine";
+  | "shrine"
+  | "postcard";
 
 export interface Location {
   id: string;
@@ -83,12 +93,16 @@ export interface Location {
   tone: WagashiTone;
   imageUrl: string;
   ownerCharacterIds?: string[];
+  /** Unified 2.5D illustrated world map zone */
+  worldZone?: Exclude<WorldZone, "all">;
+  /** Calibrated pixel anchor inside 2400x1600 tamako-world-25d.webp */
+  worldCoord?: { x: number; y: number };
+  /** Preferred fan radius in world px when unfolding multiple scenes around this stage */
+  pinFanRadius?: number;
   arcadeCoord?: { x: number; y: number };
   arcadeLabelAlign?: "left" | "right" | "top" | "bottom";
   kyotoCoord?: { lat: number; lng: number };
-  /** For arcade spots, points to the corresponding real-world Kyoto spot (e.g. Demachi Masugata). */
   linkedKyotoId?: string;
-  /** For Kyoto spots that represent the arcade, points to the primary arcade spot. */
   linkedArcadeId?: string;
   realWorldRef: string;
   realWorldAddress?: string;
@@ -116,9 +130,9 @@ export interface StoryEvent {
   sceneBadge: string;
   seasonTime: string;
   stillUrl: string;
-  /** Primary arcade location ID if the scene occurs inside/around Usagiyama Arcade */
+  /** Primary stage ID on the unified 2400x1600 2.5D world map */
+  worldStageId: string;
   arcadeLocationId?: string;
-  /** Primary Kyoto real-world pilgrimage location ID */
   kyotoLocationId?: string;
   characterIds: string[];
   tags: string[];
@@ -131,19 +145,6 @@ export interface StoryEvent {
   icon: SceneIconKind;
 }
 
-export interface StoryRoute {
-  id: string;
-  nameZh: string;
-  nameJa: string;
-  workKind: WorkKind;
-  color: string;
-  dashArray: string;
-  summaryZh: string;
-  locationIds: string[];
-  path: [number, number][];
-}
-
-export type MapViewMode = "arcade" | "kyoto";
 export type CharMatchMode = "or" | "and";
 
 export interface FilterState {

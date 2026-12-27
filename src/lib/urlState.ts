@@ -1,12 +1,17 @@
 import { CHARACTER_MAP } from "../data/characters";
 import { EPISODE_MAP } from "../data/episodes";
 import { STORY_EVENT_MAP } from "../data/events";
-import type { FilterState, Locale, MapViewMode, WorkKind } from "../types/tamako";
+import type {
+  FilterState,
+  Locale,
+  WorkKind,
+  WorldZone,
+} from "../types/tamako";
 import { DEFAULT_FILTER_STATE } from "./filter";
 
 export interface UrlSyncState {
   lang: Locale | null;
-  view: MapViewMode;
+  zone: WorldZone;
   filter: FilterState;
   eventId: string | null;
 }
@@ -15,13 +20,29 @@ export function isValidLocale(raw: string | null | undefined): raw is Locale {
   return raw === "zh" || raw === "en" || raw === "ja";
 }
 
+export function isValidZone(raw: string | null | undefined): raw is WorldZone {
+  return (
+    raw === "all" ||
+    raw === "arcade" ||
+    raw === "kamogawa" ||
+    raw === "school" ||
+    raw === "station" ||
+    raw === "postcards"
+  );
+}
+
 export function parseUrlState(search: string): UrlSyncState {
   const params = new URLSearchParams(search);
   const rawLang = params.get("lang");
   const lang: Locale | null = isValidLocale(rawLang) ? rawLang : null;
 
-  const rawView = params.get("view");
-  const view: MapViewMode = rawView === "kyoto" ? "kyoto" : "arcade";
+  const rawZone = params.get("zone");
+  // Backwards compatibility with legacy ?view=kyoto
+  const zone: WorldZone = isValidZone(rawZone)
+    ? rawZone
+    : params.get("view") === "kyoto"
+      ? "kamogawa"
+      : "all";
 
   const rawWork = params.get("work");
   const work: "all" | WorkKind =
@@ -49,7 +70,7 @@ export function parseUrlState(search: string): UrlSyncState {
 
   return {
     lang,
-    view,
+    zone,
     filter: {
       work,
       episodeIds,
@@ -68,8 +89,8 @@ export function serializeUrlState(
   if (state.lang && state.lang !== "zh") {
     params.set("lang", state.lang);
   }
-  if (state.view !== "arcade") {
-    params.set("view", state.view);
+  if (state.zone !== "all") {
+    params.set("zone", state.zone);
   }
   if (state.filter.work !== DEFAULT_FILTER_STATE.work) {
     params.set("work", state.filter.work);

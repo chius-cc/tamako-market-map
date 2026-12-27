@@ -304,7 +304,27 @@ export const LOCATIONS_EN: Record<string, LocationLocaleEntry> = {
     description:
       "To Tamako, who rarely left Usagiyama, glass-and-steel Kyoto Station feels like a giant labyrinth — yet she sprints all the way onto the Shinkansen platform and tosses Mochizou her paper-cup phone: 'Mochizou, I love you!'",
     settingNote:
-      "A platform admission ticket is required to enter Shinkansen platforms; please keep clear of boarding passengers.",
+      "An entrance admission ticket is required for Shinkansen platforms; please keep clear of boarding passengers.",
+  },
+  "postcard-southern-island": {
+    name: "Southern Tropical Island (Mochimazzi Kingdom)",
+    subtitle: "Washi Postcard · Home of Dera, Choi & Prince Mecha",
+    areaLabel: "Southern Island Postcard",
+    realWorldRef: "Fictional tropical island kingdom (no real-world spot)",
+    description:
+      "Surrounded by turquoise lagoon waters and swaying palms, this warm southern kingdom is where Dera, fortune-teller Choi, and Prince Mecha sailed from — and where Dera daydreams about Tamaya's mame-daifuku.",
+    settingNote:
+      "Featured in the theatrical short 'Dera-chan of the Southern Islands', tucked on the upper-left margin as a washi-taped postcard.",
+  },
+  "postcard-beach": {
+    name: "Summer Fireworks Beach (Rinkai School)",
+    subtitle: "Washi Postcard · Unheard Confession Under Fireworks",
+    areaLabel: "Summer Beach Postcard",
+    realWorldRef: "Episode 5 seaside school retreat (illustrated postcard)",
+    description:
+      "Under booming summer fireworks by the sea in Episode 5, Mochizou screws up his courage to confess to Tamako beside the waves, only for noise and crossed wires to steal the moment.",
+    settingNote:
+      "Pinned on the left margin beside the arcade as a nostalgic summer postcard.",
   },
 };
 
@@ -605,5 +625,25 @@ export const LOCATIONS_JA: Record<string, LocationLocaleEntry> = {
       "商店街が世界のすべてだったたまこが、迷宮のようなJR京都駅を必死に駆け抜け、発車間際の新幹線ホームでもち蔵へ糸電話を投げ渡す感動のクライマックス舞台。",
     settingNote:
       "新幹線ホームへの立ち入りには入場券が必要です。乗降客の妨げにならないようご注意ください。",
+  },
+  "postcard-southern-island": {
+    name: "南の島（モチマッヅィ王国）",
+    subtitle: "切手風ポストカード・デラとチョイ、王子の故郷",
+    areaLabel: "南国ポストカード",
+    realWorldRef: "作中オリジナルの常夏の王国（実在モデルなし）",
+    description:
+      "ヤシの木とエメラルド色の海に囲まれた常夏の島。デラや鳥占官チョイ、メチャ王子が海を越えてやって来た故郷であり、帰国後のデラがうさぎ山のお餅を恋しく思い出す舞台。",
+    settingNote:
+      "同時上映短編『南の島のデラちゃん』の舞台として、マップ左上にマスキングテープ留めのポストカード風に配置。",
+  },
+  "postcard-beach": {
+    name: "真夏の海辺・花火の夜（臨海学校）",
+    subtitle: "切手風ポストカード・花火の下のすれ違い告白",
+    areaLabel: "夏の海辺ポストカード",
+    realWorldRef: "TV第5話 臨海学校の砂浜シーン（ポストカード枠）",
+    description:
+      "臨海学校の夜空に咲く打ち上げ花火の下、デラの強引な後押しでもち蔵がたまこを呼び出して想いを伝えようとするも、波音と花火にかき消されてしまった甘酸っぱい思い出の浜辺。",
+    settingNote:
+      "TV第5話の名シーンとして左側のポストカード欄に収録。",
   },
 };

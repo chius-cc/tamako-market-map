@@ -1,867 +1,1395 @@
 /* ==========================================================================
-   Map Stage, Custom MapLibre Kyoto Map, Arcade Map, Inspector & Dera Dock
+   2.5D Illustrated World Map Canvas, Edge Filter HUDs, Polaroid Pins & Popover
    ========================================================================== */
 
-.tamako-view-switch {
-  display: inline-flex;
-  padding: 3px;
-  border-radius: var(--tamako-radius-pill);
-  background: var(--tamako-bg-custard);
-  border: 1.5px solid var(--tamako-frame-gold);
-  gap: 3px;
-}
-
-.tamako-view-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 4px 14px;
-  border: 0;
-  border-radius: var(--tamako-radius-pill);
-  background: transparent;
-  color: var(--tamako-ink-roast);
-  font-family: var(--tamako-font-display);
-  font-weight: 900;
-  font-size: 0.85rem;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.18s var(--tamako-ease);
-}
-
-.tamako-view-btn[aria-pressed='true'] {
-  background: var(--tamako-ink);
-  color: #ffffff;
-}
-
-.tamako-view-btn[aria-pressed='true'] .tamako-ep-count {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-}
-
-/* Full-Viewport Map Stage Container */
-.tamako-map-shell {
-  position: relative;
-  flex: 1 1 auto;
-  min-height: 0;
-  width: 100%;
-  overflow: hidden;
-  background-color: var(--tamako-bg-washi);
-}
-
-.tamako-canvas-fill {
-  position: relative;
-  width: 100%;
-  height: 100%;
-}
-
-.tamako-map-loading {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--tamako-ink);
-  font-family: var(--tamako-font-display);
-  font-weight: 900;
-  font-size: 1rem;
-  background: var(--tamako-bg-washi);
-}
-
-/* Top-Left HUD Pills & Active Filter Strip */
-.tamako-map-hud-topcenter {
-  position: absolute;
-  top: 12px;
-  left: 14px;
-  z-index: 40;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  max-width: calc(100% - 400px);
-}
-
-.tamako-hud-static-tag {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 4px 12px;
-  border-radius: var(--tamako-radius-pill);
-  background: rgba(255, 253, 246, 0.94);
-  border: 1.5px solid var(--tamako-frame-gold);
-  box-shadow: var(--tamako-shadow-soft);
-  color: var(--tamako-ink-roast);
-  font-size: 0.78rem;
-  font-weight: 800;
-}
-
-.tamako-hud-chip {
-  min-height: 34px;
-  padding: 4px 12px;
-  border-radius: var(--tamako-radius-pill);
-  border: 1.5px solid var(--tamako-frame-gold);
-  background: rgba(255, 255, 255, 0.95);
-  box-shadow: var(--tamako-shadow-soft);
-  color: var(--tamako-ink);
-  font-size: 0.79rem;
-  font-weight: 800;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.16s ease-out;
-}
-
-.tamako-hud-chip:hover {
-  background: var(--tamako-bg-blush);
-  border-color: var(--tamako-sakura);
-}
-
-.tamako-hud-chip.is-active {
-  background: var(--tamako-ink);
-  border-color: var(--tamako-ink);
-  color: #ffffff;
-}
-
-.tamako-hud-chip.is-mint.is-active {
-  background: var(--tamako-mint);
-  border-color: #20ad9a;
-  color: var(--tamako-mint-ink);
-}
-
-.tamako-active-filter-strip {
-  position: absolute;
-  top: 54px;
-  left: 14px;
-  z-index: 43;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  max-width: calc(100% - 400px);
-  padding: 6px 10px;
-  border-radius: 18px;
-  background: rgba(255, 244, 247, 0.96);
-  border: 1.5px solid var(--tamako-sakura);
-  box-shadow: var(--tamako-shadow-soft);
-}
-
-.tamako-active-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  background: #ffffff;
-  border: 1px solid var(--tamako-rule-petal);
-  color: var(--tamako-ink);
-  font-size: 0.76rem;
-  font-weight: 800;
-}
-
-.tamako-active-chip.is-avatar {
-  padding-left: 3px;
-}
-
-.tamako-active-chip img {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-.tamako-active-chip button {
-  border: 0;
-  background: transparent;
-  color: var(--tamako-link);
-  font-weight: 900;
-  cursor: pointer;
-  padding: 0 2px;
-}
-
-.tamako-active-clear {
-  border: 0;
-  background: transparent;
-  color: var(--tamako-link);
-  font-size: 0.76rem;
-  font-weight: 900;
-  text-decoration: underline;
-  cursor: pointer;
-  padding: 2px 6px;
-}
-
-/* Zoom Floating Action Buttons */
-.tamako-map-zoom-dock {
-  position: absolute;
-  left: 14px;
-  bottom: 188px;
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.tamako-zoom-fab {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 1.5px solid var(--tamako-frame-gold);
-  background: rgba(255, 255, 255, 0.96);
-  box-shadow: var(--tamako-shadow-soft);
-  color: var(--tamako-ink);
-  font-size: 1.1rem;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.tamako-zoom-fab:hover {
-  background: var(--tamako-bg-blush);
-  border-color: var(--tamako-sakura);
-}
-
-/* ==========================================================================
-   Usagiyama Arcade Illustrated Map Canvas & Photo Hotspots
-   ========================================================================== */
-.tamako-arcade-viewport {
+.tamako-world-viewport {
   position: relative;
   width: 100%;
   height: 100%;
   overflow: hidden;
   cursor: grab;
   touch-action: none;
+  user-select: none;
   background-color: var(--tamako-bg-washi);
-  background-image: radial-gradient(
-    rgba(216, 189, 163, 0.36) 1.25px,
-    transparent 1.25px
-  );
-  background-size: 15px 15px;
 }
 
-.tamako-arcade-viewport:active {
+.tamako-world-viewport:active {
   cursor: grabbing;
 }
 
-.tamako-arcade-canvas {
+.tamako-world-plane {
   position: absolute;
   top: 0;
   left: 0;
   transform-origin: 0 0;
+  will-change: transform;
 }
 
-.tamako-arcade-svg {
+.tamako-world-art {
   display: block;
+  width: 2400px;
+  height: 1600px;
   pointer-events: none;
+  border-radius: 28px;
+  box-shadow: 0 10px 36px rgba(142, 76, 40, 0.14);
 }
 
-.tamako-arcade-pin {
+.tamako-world-svg {
   position: absolute;
-  transform: translate(-50%, -50%);
-  width: 60px;
-  height: 60px;
-  padding: 3px;
-  border-radius: 50%;
-  border: 2.5px solid #ffffff;
-  box-shadow:
-    0 0 0 2px var(--tamako-frame-gold),
-    0 5px 14px rgba(142, 76, 40, 0.24);
-  background: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  z-index: 22;
-  transition:
-    transform 0.2s var(--tamako-ease),
-    box-shadow 0.2s ease-out,
-    opacity 0.2s ease-out;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
 }
 
-.tamako-arcade-pin-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
+.tamako-stitch-path {
+  animation: tamako-dash-flow 26s linear infinite;
 }
 
-.tamako-arcade-pin:hover,
-.tamako-arcade-pin:focus-visible {
-  transform: translate(-50%, -50%) scale(1.14);
-  z-index: 35;
-}
-
-.tamako-arcade-pin.is-selected {
-  transform: translate(-50%, -50%) scale(1.18);
-  box-shadow:
-    0 0 0 4px var(--tamako-sakura),
-    0 8px 20px rgba(153, 51, 56, 0.32);
-  z-index: 38;
-}
-
-.tamako-arcade-pin.is-dimmed {
-  opacity: 0.38;
-  filter: grayscale(0.35);
-}
-
-.tamako-hotspot-badge {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 5px;
-  border-radius: 9999px;
-  background: var(--tamako-ink);
-  color: #ffffff;
-  border: 2px solid #ffffff;
-  font-size: 0.72rem;
-  font-weight: 900;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.tamako-pin--sakura {
-  box-shadow:
-    0 0 0 2.5px #ff7b82,
-    0 5px 14px rgba(142, 76, 40, 0.22);
-}
-.tamako-pin--apricot {
-  box-shadow:
-    0 0 0 2.5px #f69e6e,
-    0 5px 14px rgba(142, 76, 40, 0.22);
-}
-.tamako-pin--mint {
-  box-shadow:
-    0 0 0 2.5px #31cbb7,
-    0 5px 14px rgba(142, 76, 40, 0.22);
-}
-.tamako-pin--sky {
-  box-shadow:
-    0 0 0 2.5px #41a8dd,
-    0 5px 14px rgba(142, 76, 40, 0.22);
-}
-.tamako-pin--leaf {
-  box-shadow:
-    0 0 0 2.5px #93d548,
-    0 5px 14px rgba(142, 76, 40, 0.22);
-}
-.tamako-pin--navy {
-  box-shadow:
-    0 0 0 2.5px #2e62a2,
-    0 5px 14px rgba(142, 76, 40, 0.22);
-}
-
-/* ==========================================================================
-   Custom Tamako-Styled Kyoto MapLibre Vector Map & Photo Pins
-   ========================================================================== */
-.tamako-kyoto-maplibre,
-.tamako-kyoto-fallback {
-  width: 100%;
-  height: 100%;
-  background: var(--tamako-bg-washi);
-}
-
-.tamako-kyoto-maplibre .maplibregl-ctrl-attrib {
-  background: rgba(253, 255, 242, 0.9);
-  border-radius: 12px;
-  border: 1px solid var(--tamako-rule-craft);
-  color: var(--tamako-ink-muted);
-  font-size: 0.7rem;
-}
-
-@media (min-width: 961px) {
-  .tamako-kyoto-maplibre .maplibregl-ctrl-bottom-right {
-    right: 376px;
-    bottom: 6px;
+@keyframes tamako-dash-flow {
+  from {
+    stroke-dashoffset: 360;
+  }
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
-.tamako-kyoto-pin-wrap {
-  z-index: 22;
+.tamako-world-caption {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 6px 18px;
+  border-radius: var(--tamako-radius-pill);
+  background: rgba(255, 253, 246, 0.88);
+  border: 2px dashed var(--tamako-rule-craft);
+  color: var(--tamako-ink);
+  font-family: var(--tamako-font-display);
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(142, 76, 40, 0.09);
 }
 
-.tamako-kyoto-pin {
+/* ==========================================================================
+   Screen-Space Interactive Pin Layer (1:1 crisp sizing at every zoom!)
+   ========================================================================== */
+.tamako-pin-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 25;
+}
+
+/* Overview Stack Pin (>= 44x44px, compact to preserve artwork breathing room) */
+.tamako-pin-stack {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 26;
+  transition: transform 0.16s var(--tamako-ease);
+}
+
+.tamako-pin-stack:hover {
+  transform: translate(-50%, -54%) scale(1.09);
+  z-index: 44;
+}
+
+.tamako-pin-stack-frame {
   position: relative;
-  width: 50px;
-  height: 50px;
+  display: block;
+  width: 58px;
+  height: 40px;
   padding: 3px;
-  border-radius: 50%;
-  border: 2.5px solid #ffffff;
   background: #ffffff;
+  border: 2px solid var(--tamako-frame-gold);
+  border-radius: 9px;
+  box-shadow: 0 5px 14px rgba(142, 76, 40, 0.22);
+}
+
+.tamako-pin-stack.is-multi .tamako-pin-stack-frame::before {
+  content: '';
+  position: absolute;
+  inset: -4px -4px auto auto;
+  width: 56px;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--tamako-bg-custard);
+  border: 1.5px solid var(--tamako-rule-craft);
+  transform: rotate(5deg);
+  z-index: -1;
+}
+
+.tamako-pin-stack-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.tamako-pin-count {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  min-width: 21px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 9999px;
+  border: 1.5px solid #ffffff;
+  background: var(--tamako-ink);
+  color: #ffffff;
+  font-family: var(--tamako-font-display);
+  font-size: 0.68rem;
+  font-weight: 900;
+  line-height: 17px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(142, 76, 40, 0.24);
+}
+
+.tamako-pin-nameplate {
+  max-width: 112px;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: rgba(255, 253, 246, 0.94);
+  border: 1px solid var(--tamako-frame-gold);
+  color: var(--tamako-ink);
+  font-family: var(--tamako-font-display);
+  font-size: 0.65rem;
+  font-weight: 900;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 2px 6px rgba(142, 76, 40, 0.14);
+}
+
+/* Tone Ring Accents on Stack & Unfolded Pins */
+.tamako-tone-sakura .tamako-pin-stack-frame,
+.tamako-tone-sakura .tamako-pin-polaroid {
+  border-color: var(--tamako-sakura);
+}
+.tamako-tone-sakura .tamako-pin-count,
+.tamako-tone-sakura .tamako-pin-badge {
+  background: var(--tamako-link);
+  color: #ffffff;
+}
+
+.tamako-tone-mint .tamako-pin-stack-frame,
+.tamako-tone-mint .tamako-pin-polaroid {
+  border-color: var(--tamako-mint);
+}
+.tamako-tone-mint .tamako-pin-count,
+.tamako-tone-mint .tamako-pin-badge {
+  background: var(--tamako-mint-ink);
+  color: #ffffff;
+}
+
+.tamako-tone-sky .tamako-pin-stack-frame,
+.tamako-tone-sky .tamako-pin-polaroid {
+  border-color: var(--tamako-demachi-sky);
+}
+.tamako-tone-sky .tamako-pin-count,
+.tamako-tone-sky .tamako-pin-badge {
+  background: var(--tamako-demachi-navy);
+  color: #ffffff;
+}
+
+.tamako-tone-apricot .tamako-pin-stack-frame,
+.tamako-tone-apricot .tamako-pin-polaroid {
+  border-color: var(--tamako-apricot);
+}
+.tamako-tone-apricot .tamako-pin-count,
+.tamako-tone-apricot .tamako-pin-badge {
+  background: var(--tamako-reply-warm);
+  color: #ffffff;
+}
+
+.tamako-tone-leaf .tamako-pin-stack-frame,
+.tamako-tone-leaf .tamako-pin-polaroid {
+  border-color: var(--tamako-leaf);
+}
+.tamako-tone-leaf .tamako-pin-count,
+.tamako-tone-leaf .tamako-pin-badge {
+  background: var(--tamako-leaf-ink);
+  color: #ffffff;
+}
+
+.tamako-tone-navy .tamako-pin-stack-frame,
+.tamako-tone-navy .tamako-pin-polaroid {
+  border-color: var(--tamako-demachi-navy);
+}
+.tamako-tone-navy .tamako-pin-count,
+.tamako-tone-navy .tamako-pin-badge {
+  background: var(--tamako-demachi-navy);
+  color: #ffffff;
+}
+
+/* Unfolded Individual Polaroid Scene Pin */
+.tamako-pin-scene {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  z-index: 32;
+  transition: transform 0.18s var(--tamako-ease);
+}
+
+.tamako-pin-scene:hover,
+.tamako-pin-scene.is-selected {
+  transform: translate(-50%, -56%) scale(1.08);
+  z-index: 46;
+}
+
+.tamako-pin-polaroid {
+  position: relative;
+  display: block;
+  width: 78px;
+  height: 52px;
+  padding: 3px;
+  background: #ffffff;
+  border: 2px solid var(--tamako-frame-gold);
+  border-radius: 10px;
+  box-shadow: 0 7px 18px rgba(142, 76, 40, 0.22);
+}
+
+.tamako-pin-scene.is-selected .tamako-pin-polaroid {
+  border-width: 2.5px;
+  box-shadow:
+    0 0 0 3px var(--tamako-sakura),
+    0 10px 24px rgba(153, 51, 56, 0.28);
+}
+
+.tamako-pin-polaroid > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+.tamako-pin-badge {
+  position: absolute;
+  top: -8px;
+  left: -6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  border: 1.5px solid #ffffff;
+  font-family: var(--tamako-font-display);
+  font-size: 0.65rem;
+  font-weight: 900;
+  line-height: 1.3;
+  box-shadow: 0 2px 6px rgba(142, 76, 40, 0.2);
+}
+
+.tamako-pin-avatars {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tamako-pin-avatars img {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid #ffffff;
+  margin-left: -5px;
+  background: #ffffff;
+}
+
+.tamako-pin-avatars img:first-child {
+  margin-left: 0;
+}
+
+.tamako-pin-scene-caption {
+  max-width: 118px;
+  padding: 1px 7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--tamako-rule-petal);
+  color: var(--tamako-ink);
+  font-family: var(--tamako-font-display);
+  font-size: 0.65rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 2px 6px rgba(142, 76, 40, 0.14);
+}
+
+/* ==========================================================================
+   Top Edge HUDs: Zone Lens, Inline Search, Language Switch & Character Bar
+   ========================================================================== */
+.tamako-hud-top-stack {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.tamako-top-hud {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tamako-hud-left,
+.tamako-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  min-width: 0;
+}
+
+.tamako-brand-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 3px 10px 3px 5px;
+  border-radius: var(--tamako-radius-pill);
+  background: var(--tamako-header-glass);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid var(--tamako-sakura);
+  box-shadow: var(--tamako-shadow-soft);
+  flex-shrink: 0;
+}
+
+.tamako-brand-pill img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--tamako-sakura);
+}
+
+.tamako-brand-title {
+  margin: 0;
+  font-family: var(--tamako-font-display);
+  font-size: 0.86rem;
+  font-weight: 900;
+  color: var(--tamako-ink);
+  white-space: nowrap;
+}
+
+.tamako-count-tag {
+  padding: 1px 7px;
+  border-radius: var(--tamako-radius-pill);
+  background: var(--tamako-bg-custard);
+  border: 1px solid var(--tamako-frame-gold);
+  color: var(--tamako-ink-roast);
+  font-size: 0.7rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.tamako-reset-mini {
+  min-height: 24px;
+  padding: 1px 8px;
+  border: 0;
+  border-radius: var(--tamako-radius-pill);
+  background: var(--tamako-link);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.tamako-zone-pills {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--tamako-radius-pill);
+  background: rgba(255, 253, 246, 0.92);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid var(--tamako-frame-gold);
+  box-shadow: var(--tamako-shadow-soft);
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.tamako-zone-btn {
+  min-height: 30px;
+  padding: 3px 10px;
+  border: 0;
+  border-radius: var(--tamako-radius-pill);
+  background: transparent;
+  color: var(--tamako-ink-roast);
+  font-family: var(--tamako-font-display);
+  font-size: 0.76rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease-out;
+}
+
+.tamako-zone-btn:hover {
+  background: var(--tamako-bg-blush);
+  color: var(--tamako-ink);
+}
+
+.tamako-zone-btn[aria-pressed='true'] {
+  background: var(--tamako-ink);
+  color: #ffffff;
+}
+
+.tamako-search-trigger {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--tamako-frame-gold);
+  background: rgba(255, 253, 246, 0.94);
+  box-shadow: var(--tamako-shadow-soft);
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: transform 0.18s var(--tamako-ease), opacity 0.18s ease-out;
+  font-size: 0.9rem;
 }
 
-.tamako-kyoto-pin-img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
-}
-
-.tamako-kyoto-pin-label {
-  position: absolute;
-  top: calc(100% + 5px);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 2px 8px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1.5px solid var(--tamako-frame-gold);
-  box-shadow: 0 2px 8px rgba(142, 76, 40, 0.16);
-  color: var(--tamako-ink);
-  font-size: 0.72rem;
-  font-weight: 900;
-  white-space: nowrap;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.16s ease-out;
-}
-
-.tamako-kyoto-pin:hover,
-.tamako-kyoto-pin:focus-visible {
-  transform: scale(1.14);
-}
-
-.tamako-kyoto-pin:hover .tamako-kyoto-pin-label,
-.tamako-kyoto-pin:focus-visible .tamako-kyoto-pin-label,
-.tamako-kyoto-pin.is-selected .tamako-kyoto-pin-label {
-  opacity: 1;
-}
-
-.tamako-kyoto-pin.is-selected {
-  transform: scale(1.2);
-  box-shadow:
-    0 0 0 4px var(--tamako-sakura),
-    0 8px 20px rgba(153, 51, 56, 0.34);
-}
-
-.tamako-kyoto-pin.is-dimmed {
-  opacity: 0.42;
-  filter: grayscale(0.35);
-}
-
-/* ==========================================================================
-   Bottom-Left Dera Mascot & Story Tour Dock (z-index: 42)
-   ========================================================================== */
-.tamako-dera-dock {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
-  z-index: 42;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  max-width: min(420px, calc(100% - 396px));
-}
-
-.tamako-dera-bubble {
-  padding: 10px 14px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 2px solid var(--tamako-petal);
-  box-shadow: var(--tamako-shadow-soft);
-  color: var(--tamako-ink);
-}
-
-.tamako-dera-bubble-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 4px;
-  font-size: 0.76rem;
-  color: var(--tamako-link);
-}
-
-.tamako-dera-collapse {
-  border: 0;
-  background: var(--tamako-bg-blush);
-  color: var(--tamako-ink);
-  border-radius: 9999px;
-  padding: 1px 8px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-
-.tamako-dera-bubble p {
-  margin: 0;
-  font-size: 0.82rem;
-  font-weight: 700;
-  line-height: 1.5;
-}
-
-.tamako-dera-bar {
+.tamako-inline-search {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 8px 5px 6px;
+  gap: 4px;
+  height: 34px;
+  padding: 2px 6px 2px 12px;
   border-radius: var(--tamako-radius-pill);
-  background: rgba(255, 255, 255, 0.96);
-  border: 1.5px solid var(--tamako-frame-gold);
+  border: 1.5px solid var(--tamako-sakura);
+  background: #ffffff;
   box-shadow: var(--tamako-shadow-soft);
 }
 
-.tamako-dera-avatar-btn {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 50%;
-  border: 2px solid var(--tamako-sakura);
-  background: var(--tamako-bg-blush);
-  overflow: hidden;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.tamako-dera-avatar-btn img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* ==========================================================================
-   Right Floating Location Inspector Card / Mobile Bottom Sheet (z-index: 46)
-   ========================================================================== */
-.tamako-inspector {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  bottom: 14px;
-  width: 356px;
-  z-index: 46;
-  overflow-y: auto;
-  background: rgba(255, 255, 255, 0.97);
-  backdrop-filter: blur(8px);
-  border-radius: 24px;
-  border: 2px solid var(--tamako-rule-petal);
-  box-shadow: var(--tamako-shadow-card);
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.tamako-inspector-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.tamako-inspector-close {
-  min-height: 30px;
-  padding: 3px 10px;
-  border-radius: 9999px;
-  border: 1px solid var(--tamako-rule-petal);
-  background: var(--tamako-bg-blush);
+.tamako-inline-search-input {
+  width: clamp(130px, 16vw, 220px);
+  border: 0;
+  background: transparent;
   color: var(--tamako-ink);
-  font-size: 0.76rem;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.tamako-inspector-hero {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  flex-shrink: 0;
-}
-
-.tamako-sidebar-loc-head {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.tamako-sidebar-loc-title {
-  margin: 0;
-  font-family: var(--tamako-font-display);
-  font-size: 1.1rem;
-  font-weight: 900;
-  color: var(--tamako-ink);
-}
-
-.tamako-sidebar-loc-ja {
-  margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
+  outline: none;
+}
+
+.tamako-inline-search-input::placeholder {
   color: var(--tamako-ink-muted);
 }
 
-.tamako-inspector-owners {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+.tamako-inline-search-btn {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tamako-bg-blush);
+  color: var(--tamako-ink);
+  font-weight: 900;
+  cursor: pointer;
 }
 
-.tamako-owner-chip {
+/* Top Character Avatar Dock (zero backdrop blur, zero screen-blocking drawer) */
+.tamako-char-dock {
+  width: 100%;
+  z-index: 58;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.tamako-char-strip {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 9px 2px 3px;
-  border-radius: 9999px;
-  border: 1px solid var(--tamako-frame-gold);
-  background: var(--tamako-bg-custard);
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 4px 8px;
+  border-radius: var(--tamako-radius-pill);
+  background: rgba(255, 253, 246, 0.93);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid var(--tamako-rule-petal);
+  box-shadow: var(--tamako-shadow-soft);
+}
+
+.tamako-char-all-btn,
+.tamako-char-more-btn,
+.tamako-costar-btn {
+  min-height: 32px;
+  padding: 3px 10px;
+  border-radius: var(--tamako-radius-pill);
+  border: 1.5px solid var(--tamako-rule-craft);
+  background: var(--tamako-surface);
   color: var(--tamako-ink-roast);
+  font-family: var(--tamako-font-display);
   font-size: 0.74rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s ease-out;
+}
+
+.tamako-char-all-btn[aria-pressed='true'] {
+  background: var(--tamako-ink);
+  border-color: var(--tamako-ink);
+  color: #ffffff;
+}
+
+.tamako-char-more-btn[aria-expanded='true'] {
+  background: var(--tamako-bg-blush);
+  border-color: var(--tamako-sakura);
+  color: var(--tamako-ink);
+}
+
+.tamako-costar-btn {
+  background: var(--tamako-bg-custard);
+  border-color: var(--tamako-frame-gold);
+}
+
+.tamako-costar-btn[aria-pressed='true'] {
+  background: var(--tamako-link);
+  border-color: var(--tamako-link);
+  color: #ffffff;
+}
+
+.tamako-avatar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 2px 7px 2px 2px;
+  border-radius: var(--tamako-radius-pill);
+  border: 1.5px solid transparent;
+  background: var(--tamako-bg-washi);
+  color: var(--tamako-ink);
+  font-family: var(--tamako-font-display);
+  font-size: 0.7rem;
   font-weight: 800;
   cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.15s var(--tamako-ease);
 }
 
-.tamako-owner-chip:hover {
-  border-color: var(--tamako-sakura);
+.tamako-avatar-pill:hover {
   background: var(--tamako-bg-blush);
+  border-color: var(--tamako-petal);
 }
 
-.tamako-owner-chip img {
-  width: 22px;
-  height: 22px;
+.tamako-avatar-pill[aria-pressed='true'] {
+  background: var(--tamako-ink);
+  border-color: var(--tamako-ink);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(153, 51, 56, 0.25);
+}
+
+.tamako-avatar-pill.is-empty {
+  opacity: 0.44;
+}
+
+.tamako-avatar-pill img {
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   object-fit: cover;
+  border: 2px solid;
+  flex-shrink: 0;
+  background: #ffffff;
 }
 
-.tamako-sidebar-loc-desc {
-  margin: 0;
-  font-size: 0.83rem;
-  color: var(--tamako-ink-roast);
-  line-height: 1.58;
+.tamako-costar-status {
+  pointer-events: auto;
+  padding: 3px 12px;
+  border-radius: var(--tamako-radius-pill);
+  background: var(--tamako-ink);
+  color: #ffffff;
+  font-family: var(--tamako-font-display);
+  font-size: 0.74rem;
+  font-weight: 900;
+  box-shadow: var(--tamako-shadow-soft);
 }
 
-.tamako-inspector-links {
+/* Lightweight Non-Modal All-22 Cast Popover */
+.tamako-cast-popover {
+  pointer-events: auto;
+  width: min(740px, calc(100vw - 20px));
+  max-height: min(62vh, 480px);
+  overflow-y: auto;
+  padding: 12px 14px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 2px solid var(--tamako-petal);
+  box-shadow: var(--tamako-shadow-card);
+  z-index: 75;
+}
+
+.tamako-cast-popover-head {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  border-bottom: 1.5px dotted var(--tamako-rule-stitch);
+}
+
+.tamako-cast-dera-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--tamako-ink-roast);
+  line-height: 1.4;
+}
+
+.tamako-cast-dera-line img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--tamako-sakura);
+  flex-shrink: 0;
+}
+
+.tamako-cast-circles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tamako-cast-group {
+  background: var(--tamako-bg-washi);
+  border: 1px dashed var(--tamako-rule-craft);
+  border-radius: 14px;
+  padding: 8px 10px;
+}
+
+.tamako-cast-group-label {
+  margin: 0 0 6px;
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: var(--tamako-ink);
+}
+
+.tamako-cast-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
   gap: 6px;
 }
 
-.tamako-inspector-events {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.tamako-inspector-event-btn {
-  width: 100%;
-  text-align: left;
-  padding: 8px;
-  border-radius: 14px;
-  border: 1.5px solid var(--tamako-frame-gold);
-  background: var(--tamako-bg-ivory);
+.tamako-cast-card {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  border: 1.5px solid var(--tamako-rule-craft);
+  background: #ffffff;
+  color: var(--tamako-ink);
+  text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s ease-out, background-color 0.15s ease-out;
 }
 
-.tamako-inspector-event-btn:hover,
-.tamako-inspector-event-btn.is-active {
-  border-color: var(--tamako-link);
-  background: var(--tamako-bg-blush);
+.tamako-cast-card:hover {
+  border-color: var(--tamako-sakura);
 }
 
-.tamako-inspector-ev-thumb {
-  width: 92px;
-  aspect-ratio: 16 / 9;
+.tamako-cast-card[aria-pressed='true'] {
+  background: var(--tamako-ink);
+  border-color: var(--tamako-ink);
+  color: #ffffff;
+}
+
+.tamako-cast-card.is-empty {
+  opacity: 0.45;
+}
+
+.tamako-cast-card img {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid;
   flex-shrink: 0;
-  padding: 3px;
 }
 
-.tamako-inspector-ev-body {
+.tamako-cast-card-meta {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  line-height: 1.2;
 }
 
-.tamako-inspector-ev-title {
-  font-size: 0.82rem;
+.tamako-cast-card-meta strong {
+  font-size: 0.76rem;
+  font-weight: 900;
+}
+
+.tamako-cast-card-meta small {
+  font-size: 0.66rem;
+  color: var(--tamako-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tamako-cast-card[aria-pressed='true'] .tamako-cast-card-meta small {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* ==========================================================================
+   Bottom Episode Filmstrip Timeline Ribbon
+   ========================================================================== */
+.tamako-timeline-dock {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 58;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.tamako-ep-tooltip {
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 360px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 2px solid var(--tamako-frame-gold);
+  box-shadow: var(--tamako-shadow-card);
+}
+
+.tamako-ep-tooltip img {
+  width: 84px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.tamako-ep-tooltip-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.tamako-ep-tooltip-kicker {
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: var(--tamako-link);
+}
+
+.tamako-ep-tooltip-text strong {
+  font-size: 0.8rem;
   font-weight: 900;
   color: var(--tamako-ink);
-  line-height: 1.32;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.tamako-inspector-ev-avatars {
+.tamako-ep-tooltip-text small {
+  font-size: 0.7rem;
+  color: var(--tamako-ink-muted);
+}
+
+.tamako-timeline-bar {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
-}
-
-.tamako-inspector-ev-avatars img {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid #ffffff;
-  margin-left: -4px;
-}
-
-.tamako-inspector-ev-avatars img:first-child {
-  margin-left: 0;
-}
-
-.tamako-inspector-collapsed {
-  position: absolute;
-  top: 12px;
-  right: 14px;
-  z-index: 46;
-}
-
-.tamako-inspector-reopen {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 14px 6px 7px;
+  gap: 8px;
+  max-width: 100%;
+  padding: 5px 10px;
   border-radius: var(--tamako-radius-pill);
-  border: 2px solid var(--tamako-sakura);
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 253, 246, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid var(--tamako-frame-gold);
   box-shadow: var(--tamako-shadow-card);
+}
+
+.tamako-timeline-pills {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.tamako-ep-pill {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 2px 9px;
+  border-radius: var(--tamako-radius-pill);
+  border: 1.5px solid var(--tamako-rule-petal);
+  background: #ffffff;
+  color: var(--tamako-ink-roast);
+  font-family: var(--tamako-font-display);
+  font-size: 0.74rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.14s var(--tamako-ease);
+}
+
+.tamako-ep-pill:hover {
+  background: var(--tamako-bg-blush);
+  border-color: var(--tamako-sakura);
   color: var(--tamako-ink);
-  text-align: left;
+}
+
+.tamako-ep-pill.tamako-ep-movie {
+  border-color: var(--tamako-sakura);
+  color: var(--tamako-ink);
+}
+
+.tamako-ep-pill.tamako-ep-short {
+  border-color: var(--tamako-apricot);
+  color: var(--tamako-apricot-ink);
+}
+
+.tamako-ep-pill[aria-pressed='true'] {
+  background: var(--tamako-ink);
+  border-color: var(--tamako-ink);
+  color: #ffffff;
+}
+
+.tamako-ep-pill.is-empty {
+  opacity: 0.4;
+}
+
+.tamako-tour-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 8px;
+  border-left: 1.5px dotted var(--tamako-rule-stitch);
+  flex-shrink: 0;
+}
+
+.tamako-step-counter {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: var(--tamako-ink-muted);
+  min-width: 36px;
+  text-align: center;
+}
+
+/* Bottom-Right Zoom Dock & Subtle Credit */
+.tamako-zoom-dock {
+  position: absolute;
+  right: 12px;
+  bottom: 72px;
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tamako-zoom-btn,
+.tamako-zoom-fit {
+  min-width: 36px;
+  height: 34px;
+  padding: 0 7px;
+  border-radius: var(--tamako-radius-pill);
+  border: 1.5px solid var(--tamako-frame-gold);
+  background: rgba(255, 253, 246, 0.94);
+  box-shadow: var(--tamako-shadow-soft);
+  color: var(--tamako-ink);
+  font-family: var(--tamako-font-display);
+  font-weight: 900;
+  font-size: 0.78rem;
   cursor: pointer;
 }
 
-.tamako-inspector-reopen-thumb {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid var(--tamako-frame-gold);
+.tamako-zoom-btn:hover,
+.tamako-zoom-fit:hover {
+  background: var(--tamako-bg-blush);
+  border-color: var(--tamako-sakura);
 }
 
-.tamako-inspector-reopen-text {
+.tamako-credit-pill {
+  position: absolute;
+  left: 12px;
+  bottom: 68px;
+  z-index: 30;
+  padding: 2px 8px;
+  border-radius: var(--tamako-radius-pill);
+  background: rgba(255, 253, 246, 0.78);
+  color: var(--tamako-ink-muted);
+  font-size: 0.65rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.tamako-empty-banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 50;
   display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.tamako-inspector-reopen-text strong {
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: var(--tamako-radius-pill);
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid var(--tamako-sakura);
+  box-shadow: var(--tamako-shadow-card);
+  color: var(--tamako-ink);
   font-size: 0.84rem;
   font-weight: 900;
 }
 
-.tamako-inspector-reopen-text small {
-  font-size: 0.72rem;
+/* ==========================================================================
+   Anchored On-Map Polaroid Story Popover + Pure Image Lightbox
+   ========================================================================== */
+.tamako-scene-popover {
+  position: fixed;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 2.5px solid var(--tamako-sakura);
+  border-radius: 22px;
+  box-shadow: var(--tamako-shadow-card);
+}
+
+.tamako-popover-arrow {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #ffffff;
+  border-left: 2.5px solid var(--tamako-sakura);
+  border-bottom: 2.5px solid var(--tamako-sakura);
+  pointer-events: none;
+}
+
+.tamako-scene-popover.is-right .tamako-popover-arrow {
+  left: -9px;
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.tamako-scene-popover.is-left .tamako-popover-arrow {
+  right: -9px;
+  transform: translateY(-50%) rotate(225deg);
+}
+
+.tamako-scene-popover.is-below .tamako-popover-arrow {
+  top: -9px;
+  transform: translateX(-50%) rotate(135deg);
+}
+
+.tamako-scene-popover.is-above .tamako-popover-arrow {
+  bottom: -9px;
+  transform: translateX(-50%) rotate(-45deg);
+}
+
+.tamako-popover-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 11px 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tamako-popover-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tamako-popover-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.tamako-season-tag {
+  padding: 2px 8px;
+  border-radius: var(--tamako-radius-pill);
+  background: var(--tamako-bg-blush);
+  border: 1px solid var(--tamako-rule-petal);
+  color: var(--tamako-ink);
+  font-size: 0.69rem;
+  font-weight: 800;
+}
+
+.tamako-popover-still-btn {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 3px;
+  cursor: zoom-in;
+}
+
+.tamako-popover-title {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-family: var(--tamako-font-display);
+  font-size: 0.98rem;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--tamako-ink);
+}
+
+.tamako-popover-title .tamako-floret {
+  margin-top: 3px;
+  color: var(--tamako-sakura);
+  flex-shrink: 0;
+}
+
+.tamako-popover-stage {
+  margin: -4px 0 0;
+  font-size: 0.74rem;
+  font-weight: 800;
   color: var(--tamako-ink-muted);
 }
 
-.tamako-sidebar-empty {
-  padding: 12px;
-  border-radius: 14px;
+.tamako-popover-quote {
+  padding: 7px 10px;
+  border-radius: 12px;
   background: var(--tamako-bg-custard);
-  border: 1px dashed var(--tamako-rule-stitch);
+  border: 1.5px dashed var(--tamako-rule-stitch);
+}
+
+.tamako-quote-primary {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--tamako-ink);
+  line-height: 1.4;
+}
+
+.tamako-quote-secondary {
+  margin: 2px 0 0;
+  font-size: 0.74rem;
+  font-weight: 700;
   color: var(--tamako-ink-roast);
-  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.tamako-popover-summary {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--tamako-ink-roast);
+  line-height: 1.55;
+}
+
+.tamako-popover-chars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tamako-popover-footnote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: var(--tamako-bg-washi);
+  color: var(--tamako-ink-muted);
+  font-size: 0.71rem;
+  font-weight: 700;
+}
+
+.tamako-popover-footnote a {
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.tamako-popover-footer {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1.5px dotted var(--tamako-rule-stitch);
+  background: rgba(255, 253, 246, 0.96);
+  border-radius: 0 0 20px 20px;
+}
+
+.tamako-popover-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+}
+
+/* Pure Still Lightbox */
+.tamako-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(92, 34, 38, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.tamako-lightbox-inner {
+  position: relative;
+  max-width: min(92vw, 960px);
+  padding: 6px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 2.5px solid var(--tamako-frame-gold);
+  box-shadow: 0 20px 56px rgba(92, 34, 38, 0.45);
+}
+
+.tamako-lightbox-inner img {
+  display: block;
+  max-width: 100%;
+  max-height: 82vh;
+  border-radius: 12px;
+}
+
+.tamako-lightbox-close {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: var(--tamako-ink);
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 1.1rem;
+  cursor: pointer;
 }
 
 /* ==========================================================================
-   Tablet & Mobile Map Stage Layout (<= 960px & <= 640px)
+   Responsive Breakpoints: <= 960px (Tablet), <= 640px (Mobile), <= 380px
    ========================================================================== */
-@media (max-width: 960px) {
-  .tamako-map-hud-topcenter {
-    left: 10px;
-    right: 10px;
-    max-width: none;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 2px;
-  }
+.show-xs {
+  display: none;
+}
 
-  .tamako-hud-static-tag {
+@media (max-width: 1460px) {
+  .tamako-avatar-pill-name {
+    max-width: 74px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 960px) {
+  .tamako-avatar-pill-name {
     display: none;
   }
 
-  .tamako-active-filter-strip {
-    left: 10px;
-    right: 10px;
-    max-width: none;
+  .tamako-avatar-pill {
+    padding: 2px;
   }
 
-  .tamako-map-zoom-dock {
-    left: auto;
-    right: 10px;
-    bottom: 136px;
+  .tamako-credit-pill {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .tamako-hud-top-stack {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 5px;
   }
 
-  .tamako-dera-dock {
-    left: 10px;
-    right: 10px;
-    bottom: 66px;
-    max-width: none;
+  .tamako-top-hud {
+    flex-wrap: wrap;
+    gap: 5px;
   }
 
-  .tamako-dera-bar {
-    width: 100%;
-    justify-content: space-between;
+  .tamako-hud-left {
+    order: 1;
+    flex: 1 1 auto;
   }
 
-  .tamako-inspector-collapsed {
-    top: auto;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
+  .tamako-hud-right {
+    order: 2;
+    flex-shrink: 0;
   }
 
-  .tamako-inspector-reopen {
-    width: 100%;
-    justify-content: flex-start;
+  .tamako-zone-pills {
+    display: none;
   }
 
-  .tamako-inspector {
-    top: auto;
+  .tamako-char-strip {
+    padding: 3px 6px;
+    gap: 4px;
+  }
+
+  .tamako-timeline-dock {
     left: 8px;
     right: 8px;
     bottom: 8px;
-    width: auto;
-    max-height: 62dvh;
-    z-index: 65;
-    border-radius: 20px;
+  }
+
+  .tamako-timeline-bar {
+    padding: 4px 7px;
+    gap: 6px;
+  }
+
+  .tamako-zoom-dock {
+    right: 8px;
+    bottom: 58px;
+  }
+
+  .tamako-ep-tooltip {
+    display: none;
   }
 }
 
 @media (max-width: 640px) {
-  .tamako-view-switch {
-    width: 100%;
-  }
-
-  .tamako-view-btn {
-    flex: 1;
-    min-width: 0;
-    padding: 4px 8px;
-    font-size: 0.8rem;
-  }
-
-  .tamako-dera-bar .tamako-pill-btn {
-    padding: 4px 9px;
-    font-size: 0.76rem;
+  .tamako-popover-still-btn {
+    max-height: 156px;
   }
 }
 
-@media (max-width: 420px) {
-  .tamako-view-switch {
+@media (max-width: 540px) {
+  .tamako-pin-stack-frame {
+    width: 44px;
+    height: 31px;
     padding: 2px;
-    gap: 2px;
+    border-radius: 7px;
   }
 
-  .tamako-view-btn {
-    min-height: 32px;
-    padding: 3px 4px;
-    gap: 3px;
-    font-size: 0.69rem;
-    letter-spacing: -0.01em;
+  .tamako-pin-stack.is-multi .tamako-pin-stack-frame::before {
+    width: 42px;
+    height: 29px;
   }
 
-  .tamako-view-btn .tamako-ep-count {
-    min-width: 16px;
+  .tamako-pin-count {
+    min-width: 17px;
     height: 16px;
-    padding: 0 4px;
-    font-size: 0.63rem;
+    font-size: 0.58rem;
+    line-height: 14px;
+  }
+
+  .tamako-pin-nameplate {
+    max-width: 78px;
+    font-size: 0.56rem;
+    padding: 1px 5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hide-xs {
+    display: none;
+  }
+
+  .show-xs {
+    display: inline;
+  }
+
+  .tamako-brand-pill {
+    gap: 4px;
+    min-height: 30px;
+    padding: 2px 7px 2px 3px;
+  }
+
+  .tamako-brand-pill img {
+    width: 22px;
+    height: 22px;
+  }
+
+  .tamako-brand-title {
+    font-size: 0.72rem;
+  }
+
+  .tamako-count-tag {
+    font-size: 0.62rem;
+    padding: 1px 5px;
+  }
+
+  .tamako-lang-btn {
+    min-width: 22px;
+    height: 24px;
+    padding: 0 5px;
+    font-size: 0.66rem;
+  }
+
+  .tamako-search-trigger {
+    width: 28px;
+    height: 28px;
+    font-size: 0.78rem;
+  }
+
+  .tamako-inline-search-input {
+    width: 108px;
+  }
+
+  .tamako-tour-stepper {
+    padding-left: 5px;
+  }
+
+  .tamako-step-btn {
+    padding: 2px 7px;
+    font-size: 0.68rem;
+  }
+
+  .tamako-step-counter {
+    display: none;
   }
 }

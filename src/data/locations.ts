@@ -1,8 +1,23 @@
-import type { Location } from "../types/tamako";
+import type { Location, WorldZone } from "../types/tamako";
+
+export const WORLD_WIDTH = 2400;
+export const WORLD_HEIGHT = 1600;
+
+export const ZONE_CAMERA_PRESETS: Record<
+  WorldZone,
+  { x: number; y: number; w: number; h: number }
+> = {
+  all: { x: 0, y: 0, w: WORLD_WIDTH, h: WORLD_HEIGHT },
+  arcade: { x: 640, y: 80, w: 980, h: 1460 },
+  kamogawa: { x: 1500, y: 80, w: 860, h: 920 },
+  school: { x: 1420, y: 940, w: 940, h: 620 },
+  station: { x: 30, y: 980, w: 690, h: 590 },
+  postcards: { x: 30, y: 50, w: 640, h: 960 },
+};
 
 export const LOCATIONS: Location[] = [
   // =========================================================================
-  // 兔山商店街手绘平面图地标（忠实还原 tamakomarket.com/map/ 与 bg.png 方位）
+  // 兔山商店街 2.5D 箱庭核心舞台（13 处）
   // =========================================================================
   {
     id: "arcade-entrance",
@@ -15,7 +30,11 @@ export const LOCATIONS: Location[] = [
     tone: "sky",
     imageUrl: "/images/locations/arcade-entrance.webp",
     ownerCharacterIds: ["tamako", "mochizou", "midori", "kanna"],
+    worldZone: "arcade",
+    worldCoord: { x: 965, y: 255 },
+    pinFanRadius: 82,
     arcadeCoord: { x: 430, y: 268 },
+    kyotoCoord: { lat: 35.030282, lng: 135.769155 },
     linkedKyotoId: "kyoto-masugata",
     realWorldRef: "出町桝形商店街 东/西拱廊入口",
     realWorldAddress: "京都府京都市上京区二神町 / 青龙町",
@@ -36,7 +55,11 @@ export const LOCATIONS: Location[] = [
     tone: "mint",
     imageUrl: "/images/locations/usayu.webp",
     ownerCharacterIds: ["usayu_yumoto"],
+    worldZone: "arcade",
+    worldCoord: { x: 1270, y: 315 },
+    pinFanRadius: 88,
     arcadeCoord: { x: 640, y: 112 },
+    kyotoCoord: { lat: 35.0044, lng: 135.7615 },
     linkedKyotoId: "kyoto-nishikiyu",
     realWorldRef: "旧·锦汤（中京区，建筑原型）",
     realWorldAddress: "京都府京都市中京区堺町通锦小路下八百屋町535",
@@ -57,7 +80,11 @@ export const LOCATIONS: Location[] = [
     tone: "sky",
     imageUrl: "/images/locations/sashimi.webp",
     ownerCharacterIds: ["sashimi_uotani"],
+    worldZone: "arcade",
+    worldCoord: { x: 790, y: 405 },
+    pinFanRadius: 72,
     arcadeCoord: { x: 306, y: 332 },
+    kyotoCoord: { lat: 35.030282, lng: 135.769155 },
     linkedKyotoId: "kyoto-masugata",
     realWorldRef: "鲜鱼店「さが喜」（出町桝形商店街内）",
     descriptionZh:
@@ -76,7 +103,11 @@ export const LOCATIONS: Location[] = [
     tone: "leaf",
     imageUrl: "/images/locations/shimizuya.webp",
     ownerCharacterIds: ["shimizuya_tomio"],
+    worldZone: "arcade",
+    worldCoord: { x: 790, y: 590 },
+    pinFanRadius: 72,
     arcadeCoord: { x: 306, y: 440 },
+    kyotoCoord: { lat: 35.030282, lng: 135.769155 },
     linkedKyotoId: "kyoto-masugata",
     realWorldRef: "豆腐店「いづもや」（出町桝形商店街参考）",
     descriptionZh:
@@ -95,7 +126,11 @@ export const LOCATIONS: Location[] = [
     tone: "sakura",
     imageUrl: "/images/locations/florist-princess.webp",
     ownerCharacterIds: ["kaoru", "dera"],
+    worldZone: "arcade",
+    worldCoord: { x: 790, y: 790 },
+    pinFanRadius: 72,
     arcadeCoord: { x: 306, y: 550 },
+    kyotoCoord: { lat: 35.030282, lng: 135.769155 },
     linkedKyotoId: "kyoto-masugata",
     realWorldRef: "花店「花の春風」（出町桝形商店街参考）",
     descriptionZh:
@@ -115,7 +150,11 @@ export const LOCATIONS: Location[] = [
     tone: "navy",
     imageUrl: "/images/locations/star-and-clown.webp",
     ownerCharacterIds: ["yaobi"],
+    worldZone: "arcade",
+    worldCoord: { x: 780, y: 1005 },
+    pinFanRadius: 82,
     arcadeCoord: { x: 306, y: 658 },
+    kyotoCoord: { lat: 35.030282, lng: 135.769155 },
     linkedKyotoId: "kyoto-masugata",
     realWorldRef: "喫茶華波 & BAR 華波様楽（出町桝形附近参考）",
     descriptionZh:
@@ -135,7 +174,11 @@ export const LOCATIONS: Location[] = [
     tone: "sky",
     imageUrl: "/images/locations/arcade-crossroads.webp",
     ownerCharacterIds: ["tamako", "dera", "choi"],
+    worldZone: "arcade",
+    worldCoord: { x: 985, y: 895 },
+    pinFanRadius: 96,
     arcadeCoord: { x: 430, y: 742 },
+    kyotoCoord: { lat: 35.030282, lng: 135.769155 },
     linkedKyotoId: "kyoto-masugata",
     realWorldRef: "出町桝形商店街中央交叉口（吊鱼装饰原型）",
     descriptionZh:
@@ -154,7 +197,11 @@ export const LOCATIONS: Location[] = [
     tone: "mint",
     imageUrl: "/images/locations/tokiwado.webp",
     ownerCharacterIds: ["tokiwa_nobuhiko", "midori"],
+    worldZone: "arcade",
+    worldCoord: { x: 790, y: 1205 },
+    pinFanRadius: 92,
     arcadeCoord: { x: 306, y: 822 },
+    kyotoCoord: { lat: 35.030282, lng: 135.769155 },
     linkedKyotoId: "kyoto-masugata",
     realWorldRef: "旧·イカワトーイ（出町桝形商店街参考）",
     descriptionZh:
@@ -173,7 +220,11 @@ export const LOCATIONS: Location[] = [
     tone: "apricot",
     imageUrl: "/images/locations/miyako-udon.webp",
     ownerCharacterIds: ["miyako_tadanao"],
+    worldZone: "arcade",
+    worldCoord: { x: 805, y: 1410 },
+    pinFanRadius: 72,
     arcadeCoord: { x: 306, y: 932 },
+    kyotoCoord: { lat: 35.030282, lng: 135.769155 },
     linkedKyotoId: "kyoto-masugata",
     realWorldRef: "出町桝形南端老铺面馆（参考）",
     descriptionZh:
@@ -192,7 +243,11 @@ export const LOCATIONS: Location[] = [
     tone: "apricot",
     imageUrl: "/images/locations/just-meat.webp",
     ownerCharacterIds: ["justmeat_fumiko"],
+    worldZone: "arcade",
+    worldCoord: { x: 1215, y: 1345 },
+    pinFanRadius: 72,
     arcadeCoord: { x: 540, y: 834 },
+    kyotoCoord: { lat: 35.030282, lng: 135.769155 },
     linkedKyotoId: "kyoto-masugata",
     realWorldRef: "旧·野口屋精肉店（出町桝形参考）",
     descriptionZh:
@@ -212,9 +267,13 @@ export const LOCATIONS: Location[] = [
     tone: "sakura",
     imageUrl: "/images/locations/tamaya-shop.webp",
     ownerCharacterIds: ["tamako", "anko", "mamedai", "fuku", "dera"],
+    worldZone: "arcade",
+    worldCoord: { x: 1445, y: 725 },
+    pinFanRadius: 108,
     arcadeCoord: { x: 770, y: 568 },
+    kyotoCoord: { lat: 35.030107, lng: 135.769627 },
     linkedKyotoId: "kyoto-futaba",
-    realWorldRef: "出町ふたば（年糕文化与豆大福原型）",
+    realWorldRef: "出町ふたば / 出町桝形（年糕文化原型）",
     descriptionZh:
       "三片靛蓝暖帘背后，蒸笼水汽日复一日升腾。北白川豆大在这里捣出全街最松软的豆大福，玉子总在这里研究奇思妙想的新年糕；店后的榻榻米居间与厨房见证了全剧绝大多数家庭日常与欢笑。",
     settingNoteZh:
@@ -232,7 +291,11 @@ export const LOCATIONS: Location[] = [
     tone: "sakura",
     imageUrl: "/images/locations/tamaya-window.webp",
     ownerCharacterIds: ["tamako", "mochizou"],
+    worldZone: "arcade",
+    worldCoord: { x: 1320, y: 885 },
+    pinFanRadius: 72,
     arcadeCoord: { x: 766, y: 726 },
+    kyotoCoord: { lat: 35.030282, lng: 135.769155 },
     linkedKyotoId: "kyoto-masugata",
     realWorldRef: "玉屋与大路屋两家二楼相对窗台",
     descriptionZh:
@@ -251,9 +314,13 @@ export const LOCATIONS: Location[] = [
     tone: "navy",
     imageUrl: "/images/locations/oojiya.webp",
     ownerCharacterIds: ["gohei", "michiko", "mochizou"],
+    worldZone: "arcade",
+    worldCoord: { x: 1455, y: 1065 },
+    pinFanRadius: 76,
     arcadeCoord: { x: 770, y: 874 },
+    kyotoCoord: { lat: 35.030282, lng: 135.769155 },
     linkedKyotoId: "kyoto-masugata",
-    realWorldRef: "「たまや」对门建筑位置",
+    realWorldRef: "「たまや」对门建筑位置（出町桝形）",
     descriptionZh:
       "与「たまや」隔支路正对的老对手年糕店。店主大路吾平紧跟潮流把店面装修得摩登洋气，改名为「RICE CAKE Oh!ZEE」，温和的老板娘道子与独子饼藏一同守护着这家热闹店铺。",
     settingNoteZh:
@@ -336,6 +403,9 @@ export const LOCATIONS: Location[] = [
     tone: "sky",
     imageUrl: "/images/locations/kyoto-delta.webp",
     ownerCharacterIds: ["mochizou", "tamako"],
+    worldZone: "kamogawa",
+    worldCoord: { x: 1910, y: 690 },
+    pinFanRadius: 80,
     kyotoCoord: { lat: 35.030123, lng: 135.771742 },
     realWorldRef: "贺茂川与高野川交汇沙洲及龟形跳石",
     realWorldAddress: "京都府京都市左京区田中下柳町（贺茂大桥北侧）",
@@ -355,6 +425,9 @@ export const LOCATIONS: Location[] = [
     tone: "apricot",
     imageUrl: "/images/locations/kyoto-demachi-bridge.webp",
     ownerCharacterIds: ["anko", "tamako", "mochizou"],
+    worldZone: "kamogawa",
+    worldCoord: { x: 1625, y: 425 },
+    pinFanRadius: 72,
     kyotoCoord: { lat: 35.030422, lng: 135.771109 },
     realWorldRef: "跨越贺茂川连接出町桝形与河洲的大桥",
     realWorldAddress: "京都府京都市上京区青龙町 / 左京区",
@@ -374,6 +447,9 @@ export const LOCATIONS: Location[] = [
     tone: "mint",
     imageUrl: "/images/locations/kyoto-kawai-bridge.webp",
     ownerCharacterIds: ["midori", "tamako", "kanna", "shiori"],
+    worldZone: "kamogawa",
+    worldCoord: { x: 2150, y: 585 },
+    pinFanRadius: 72,
     kyotoCoord: { lat: 35.030463, lng: 135.772291 },
     realWorldRef: "跨越东侧高野川通往出町柳站的桥梁与堤岸",
     realWorldAddress: "京都府京都市左京区田中上柳町",
@@ -393,6 +469,9 @@ export const LOCATIONS: Location[] = [
     tone: "navy",
     imageUrl: "/images/locations/kyoto-kamo-ohashi.webp",
     ownerCharacterIds: ["anko", "mamedai", "tamako", "fuku"],
+    worldZone: "kamogawa",
+    worldCoord: { x: 1850, y: 865 },
+    pinFanRadius: 72,
     kyotoCoord: { lat: 35.028981, lng: 135.771442 },
     realWorldRef: "今出川通跨越鸭川起点的主干桥",
     realWorldAddress: "京都府京都市上京区梶井町 / 左京区田中下柳町",
@@ -412,6 +491,9 @@ export const LOCATIONS: Location[] = [
     tone: "leaf",
     imageUrl: "/images/locations/kyoto-demachiyanagi.webp",
     ownerCharacterIds: ["tamako", "midori", "anko"],
+    worldZone: "kamogawa",
+    worldCoord: { x: 2215, y: 785 },
+    pinFanRadius: 72,
     kyotoCoord: { lat: 35.03067, lng: 135.773189 },
     realWorldRef: "京阪电铁鸭东线终点站・出町柳站",
     realWorldAddress: "京都府京都市左京区田中上柳町32-1",
@@ -431,6 +513,9 @@ export const LOCATIONS: Location[] = [
     tone: "leaf",
     imageUrl: "/images/locations/kyoto-shimogamo.webp",
     ownerCharacterIds: ["anko", "tamako", "dera"],
+    worldZone: "kamogawa",
+    worldCoord: { x: 1965, y: 265 },
+    pinFanRadius: 76,
     kyotoCoord: { lat: 35.036992, lng: 135.772451 },
     realWorldRef: "世界文化遗产贺茂御祖神社（下鸭神社）",
     realWorldAddress: "京都府京都市左京区下鸭泉川町59",
@@ -489,6 +574,9 @@ export const LOCATIONS: Location[] = [
     tone: "leaf",
     imageUrl: "/images/locations/kyoto-kitoro.webp",
     ownerCharacterIds: ["mochizou", "tamako", "midori"],
+    worldZone: "school",
+    worldCoord: { x: 1705, y: 1395 },
+    pinFanRadius: 84,
     kyotoCoord: { lat: 34.95787, lng: 135.770698 },
     realWorldRef: "深草キトロ町琵琶湖疏水沿岸步道与小桥",
     realWorldAddress: "京都府京都市伏见区深草キトロ町",
@@ -508,6 +596,9 @@ export const LOCATIONS: Location[] = [
     tone: "apricot",
     imageUrl: "/images/locations/kyoto-shidan-bridge.webp",
     ownerCharacterIds: ["tamako", "midori", "kanna", "mochizou"],
+    worldZone: "school",
+    worldCoord: { x: 1775, y: 1185 },
+    pinFanRadius: 72,
     kyotoCoord: { lat: 34.959184, lng: 135.770533 },
     realWorldRef: "第二军道跨琵琶湖疏水桥梁",
     realWorldAddress: "京都府京都市伏见区深草直违桥六丁目",
@@ -527,6 +618,9 @@ export const LOCATIONS: Location[] = [
     tone: "mint",
     imageUrl: "/images/locations/kyoto-seibo.webp",
     ownerCharacterIds: ["tamako", "midori", "kanna", "shiori", "mochizou"],
+    worldZone: "school",
+    worldCoord: { x: 2135, y: 1275 },
+    pinFanRadius: 108,
     kyotoCoord: { lat: 34.957684, lng: 135.772559 },
     realWorldRef: "京都圣母学院高等学校校舍外围街道",
     realWorldAddress: "京都府京都市伏见区深草田谷町1",
@@ -546,6 +640,9 @@ export const LOCATIONS: Location[] = [
     tone: "sakura",
     imageUrl: "/images/locations/kyoto-station.webp",
     ownerCharacterIds: ["tamako", "mochizou"],
+    worldZone: "station",
+    worldCoord: { x: 365, y: 1265 },
+    pinFanRadius: 85,
     kyotoCoord: { lat: 34.985849, lng: 135.758767 },
     realWorldRef: "JR 京都站中央口、南北自由通路与东海道新干线站台",
     realWorldAddress: "京都府京都市下京区东盐小路高仓町",
@@ -554,11 +651,56 @@ export const LOCATIONS: Location[] = [
     settingNoteZh:
       "进入新干线月台需购买站台票（入场券）或有效乘车券，切勿影响现场旅客通行。",
   },
+
+  // =========================================================================
+  // 边角手账明信片小岛（2 处远方浪漫舞台）
+  // =========================================================================
+  {
+    id: "postcard-southern-island",
+    nameZh: "南国之岛（莫奇马兹王国）",
+    nameJa: "南の島（モチマッヅィ王国）",
+    subtitle: "手账贴纸明信片 · 德拉与乔伊、王子的故乡",
+    area: "postcards",
+    areaLabel: "南国手账明信片",
+    kind: "postcard",
+    tone: "apricot",
+    imageUrl: "/images/stills/ev-s01-southern-island.webp",
+    ownerCharacterIds: ["dera", "choi", "mecha"],
+    worldZone: "postcards",
+    worldCoord: { x: 350, y: 295 },
+    pinFanRadius: 72,
+    realWorldRef: "动画架空南方热带王国（无现实取景地）",
+    descriptionZh:
+      "椰影摇曳、碧海环绕的南方岛国，德拉、鸟占官乔伊与梅查王子便是从这片温暖海风跨越重洋来到兔山商店街。回到家乡的德拉，总还是会在云影下怀念豆大福的香气。",
+    settingNoteZh:
+      "附映短片《南国之岛的德拉酱》核心舞台，以和纸胶带明信片形式贴在绘卷左上角。",
+  },
+  {
+    id: "postcard-beach",
+    nameZh: "夏夜烟火海滩（临海学校）",
+    nameJa: "真夏の海辺（臨海学校・花火の夜）",
+    subtitle: "手账贴纸明信片 · 烟火下的未竟告白",
+    area: "postcards",
+    areaLabel: "盛夏海滨明信片",
+    kind: "postcard",
+    tone: "sky",
+    imageUrl: "/images/stills/ev-05-fireworks-confession.webp",
+    ownerCharacterIds: ["mochizou", "tamako", "dera", "midori"],
+    worldZone: "postcards",
+    worldCoord: { x: 350, y: 745 },
+    pinFanRadius: 72,
+    realWorldRef: "TV 第 5 话临海学校海滩（手账插页）",
+    descriptionZh:
+      "盛夏临海学校的夜晚，花火在海面上空一朵朵绽放。原本鼓起全部勇气的饼藏想在海风里向玉子倾诉心意，却又在绚烂烟火与误会中被掩去声音。",
+    settingNoteZh:
+      "TV 第 5 话名场面，作为盛夏明信片收入画卷左侧。",
+  },
 ];
 
 export const LOCATION_MAP: Record<string, Location> = Object.fromEntries(
   LOCATIONS.map((loc) => [loc.id, loc])
 );
 
+export const WORLD_STAGES = LOCATIONS.filter((l) => Boolean(l.worldCoord));
 export const ARCADE_LOCATIONS = LOCATIONS.filter((l) => Boolean(l.arcadeCoord));
 export const KYOTO_LOCATIONS = LOCATIONS.filter((l) => Boolean(l.kyotoCoord));

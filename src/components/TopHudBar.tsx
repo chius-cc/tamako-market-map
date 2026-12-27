@@ -1,0 +1,174 @@
+import { useEffect, useRef, useState } from "react";
+import { SUPPORTED_LOCALES, useI18n } from "../i18n";
+import type { WorldZone } from "../types/tamako";
+
+const ZONE_ORDER: ("all" | "arcade" | "kamogawa" | "school" | "station")[] = [
+  "all",
+  "arcade",
+  "kamogawa",
+  "school",
+  "station",
+];
+
+export function TopHudBar({
+  activeZone,
+  query,
+  hasFilters,
+  matchedCount,
+  totalCount,
+  onSelectZone,
+  onChangeQuery,
+  onResetFilters,
+}: {
+  activeZone: WorldZone;
+  query: string;
+  hasFilters: boolean;
+  matchedCount: number;
+  totalCount: number;
+  onSelectZone: (zone: WorldZone) => void;
+  onChangeQuery: (q: string) => void;
+  onResetFilters: () => void;
+}) {
+  const { locale, setLocale, ui } = useI18n();
+  const [searchOpen, setSearchOpen] = useState(Boolean(query.trim()));
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (
+        e.key === "/" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        document.activeElement?.tagName !== "INPUT"
+      ) {
+        e.preventDefault();
+        setSearchOpen(true);
+        requestAnimationFrame(() => inputRef.current?.focus());
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  useEffect(() => {
+    if (query.trim() && !searchOpen) {
+      setSearchOpen(true);
+    }
+  }, [query, searchOpen]);
+
+  return (
+    <header className="tamako-top-hud">
+      {/* Left Floating Capsule Cluster: Brand + Scene Counter + Zone Quick-Jumps */}
+      <div className="tamako-hud-left">
+        <div className="tamako-brand-pill">
+          <img
+            src="/images/avatars/tamako.webp"
+            alt=""
+            width={28}
+            height={28}
+          />
+          <h1 className="tamako-brand-title">{ui.brandTitle}</h1>
+          <span className="tamako-count-tag">
+            {ui.scenesBadge(matchedCount, totalCount)}
+          </span>
+          {hasFilters && (
+            <button
+              type="button"
+              className="tamako-reset-mini"
+              onClick={onResetFilters}
+            >
+              {ui.resetAllFilters}
+            </button>
+          )}
+        </div>
+
+        <nav
+          className="tamako-zone-pills tamako-scrollbox"
+          aria-label={ui.zoneToolbarAria}
+        >
+          {ZONE_ORDER.map((zone) => (
+            <button
+              key={zone}
+              type="button"
+              className="tamako-zone-btn"
+              aria-pressed={activeZone === zone}
+              onClick={() => onSelectZone(zone)}
+            >
+              {ui.zones[zone]}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {/* Right Floating Capsule Cluster: Inline Search + 中/EN/日 Switcher */}
+      <div className="tamako-hud-right">
+        {searchOpen ? (
+          <div className="tamako-inline-search">
+            <label htmlFor="tamako-hud-search" className="sr-only">
+              {ui.searchPlaceholder}
+            </label>
+            <input
+              ref={inputRef}
+              id="tamako-hud-search"
+              type="search"
+              className="tamako-inline-search-input"
+              placeholder={ui.searchPlaceholder}
+              value={query}
+              onChange={(e) => onChangeQuery(e.target.value)}
+            />
+            {query ? (
+              <button
+                type="button"
+                className="tamako-inline-search-btn"
+                aria-label={ui.searchClearAria}
+                onClick={() => onChangeQuery("")}
+              >
+                ×
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="tamako-inline-search-btn"
+                aria-label={ui.searchCloseAria}
+                onClick={() => setSearchOpen(false)}
+              >
+                ×
+              </button>
+            )}
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="tamako-search-trigger"
+            aria-label={ui.searchOpenAria}
+            onClick={() => {
+              setSearchOpen(true);
+              requestAnimationFrame(() => inputRef.current?.focus());
+            }}
+          >
+            <span aria-hidden="true">🔍</span>
+          </button>
+        )}
+
+        <div
+          className="tamako-lang-switch"
+          role="group"
+          aria-label={ui.langSwitchAria}
+        >
+          {SUPPORTED_LOCALES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="tamako-lang-btn"
+              aria-pressed={locale === item.id}
+              aria-label={item.aria}
+              onClick={() => setLocale(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </header>
+  );
+}

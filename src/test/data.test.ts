@@ -3,13 +3,13 @@ import { CHARACTER_MAP, CHARACTERS } from "../data/characters";
 import { EPISODE_MAP, EPISODES } from "../data/episodes";
 import { STORY_EVENTS } from "../data/events";
 import {
-  ARCADE_LOCATIONS,
-  KYOTO_LOCATIONS,
   LOCATION_MAP,
   LOCATIONS,
+  WORLD_HEIGHT,
+  WORLD_STAGES,
+  WORLD_WIDTH,
+  ZONE_CAMERA_PRESETS,
 } from "../data/locations";
-import { STORY_ROUTES } from "../data/routes";
-import { TAMAKO_KYOTO_MAP_STYLE } from "../data/tamakoMapStyle";
 
 const PUBLIC_IMAGE_FILES = new Set(
   Object.keys(import.meta.glob("/public/images/**/*.webp")).map((p) =>
@@ -28,23 +28,16 @@ function assertPublicAssetExists(assetUrl: string, label: string) {
   ).toBe(true);
 }
 
-describe("Tamako Market & Love Story v2 curated dataset & assets integrity", () => {
-  it("covers all 12 TV episodes, the movie, and the short with valid still images", () => {
-    expect(EPISODES).toHaveLength(14);
-    const ids = EPISODES.map((e) => e.id);
-    for (let i = 1; i <= 12; i++) {
-      expect(ids).toContain(`ep${String(i).padStart(2, "0")}`);
-    }
-    expect(ids).toContain("movie");
-    expect(ids).toContain("short");
+describe("Tamako Story World Map v3 dataset & assets integrity", () => {
+  it("includes the 2.5D illustrated world map WebP and all curated stills/avatars", () => {
+    assertPublicAssetExists(
+      "/images/map/tamako-world-25d.webp",
+      "2.5D illustrated world map artwork"
+    );
 
+    expect(EPISODES).toHaveLength(14);
     for (const ep of EPISODES) {
       assertPublicAssetExists(ep.stillUrl, `episode ${ep.id} stillUrl`);
-    }
-  });
-
-  it("ensures every episode has at least one curated story event", () => {
-    for (const ep of EPISODES) {
       const count = STORY_EVENTS.filter((ev) => ev.episodeId === ep.id).length;
       expect(count, `episode ${ep.id} should have >=1 event`).toBeGreaterThanOrEqual(1);
     }
@@ -64,9 +57,10 @@ describe("Tamako Market & Love Story v2 curated dataset & assets integrity", () 
     }
   });
 
-  it("validates every event's foreign keys, unique order, and real scene still file", () => {
+  it("validates every one of the 43 events resolves to a calibrated world stage & real still", () => {
     const orders = new Set<number>();
     const ids = new Set<string>();
+    const stageMap = new Set(WORLD_STAGES.map((s) => s.id));
 
     for (const ev of STORY_EVENTS) {
       expect(ids.has(ev.id), `duplicate event id ${ev.id}`).toBe(false);
@@ -76,23 +70,19 @@ describe("Tamako Market & Love Story v2 curated dataset & assets integrity", () 
       orders.add(ev.order);
 
       assertPublicAssetExists(ev.stillUrl, `event ${ev.id} stillUrl`);
-
       expect(EPISODE_MAP[ev.episodeId], `missing episode ${ev.episodeId}`).toBeDefined();
+
       expect(
-        Boolean(ev.arcadeLocationId || ev.kyotoLocationId),
-        `event ${ev.id} must have at least one location`
+        stageMap.has(ev.worldStageId),
+        `event ${ev.id} references unknown or non-world stage ${ev.worldStageId}`
       ).toBe(true);
 
-      if (ev.arcadeLocationId) {
-        const loc = LOCATION_MAP[ev.arcadeLocationId];
-        expect(loc, `missing arcade location ${ev.arcadeLocationId}`).toBeDefined();
-        expect(loc.arcadeCoord).toBeDefined();
-      }
-      if (ev.kyotoLocationId) {
-        const loc = LOCATION_MAP[ev.kyotoLocationId];
-        expect(loc, `missing kyoto location ${ev.kyotoLocationId}`).toBeDefined();
-        expect(loc.kyotoCoord).toBeDefined();
-      }
+      const stage = LOCATION_MAP[ev.worldStageId];
+      expect(stage.worldCoord).toBeDefined();
+      expect(stage.worldCoord!.x).toBeGreaterThan(0);
+      expect(stage.worldCoord!.x).toBeLessThan(WORLD_WIDTH);
+      expect(stage.worldCoord!.y).toBeGreaterThan(0);
+      expect(stage.worldCoord!.y).toBeLessThan(WORLD_HEIGHT);
 
       expect(ev.characterIds.length).toBeGreaterThan(0);
       for (const cid of ev.characterIds) {
@@ -101,15 +91,16 @@ describe("Tamako Market & Love Story v2 curated dataset & assets integrity", () 
     }
   });
 
-  it("covers all 13 arcade and 15 Kyoto locations with real stills and valid owner references", () => {
-    expect(ARCADE_LOCATIONS).toHaveLength(13);
-    expect(KYOTO_LOCATIONS).toHaveLength(15);
+  it("ensures every world stage has >=1 story event, real image, and valid zone preset", () => {
+    expect(WORLD_STAGES.length).toBeGreaterThanOrEqual(24);
 
-    for (const loc of ARCADE_LOCATIONS) {
+    for (const stage of WORLD_STAGES) {
       const count = STORY_EVENTS.filter(
-        (ev) => ev.arcadeLocationId === loc.id
+        (ev) => ev.worldStageId === stage.id
       ).length;
-      expect(count, `arcade location ${loc.id} should have >=1 event`).toBeGreaterThanOrEqual(1);
+      expect(count, `stage ${stage.id} should have >=1 event`).toBeGreaterThanOrEqual(1);
+      expect(stage.worldZone).toBeDefined();
+      expect(ZONE_CAMERA_PRESETS[stage.worldZone!]).toBeDefined();
     }
 
     for (const loc of LOCATIONS) {
@@ -117,33 +108,6 @@ describe("Tamako Market & Love Story v2 curated dataset & assets integrity", () 
       for (const cid of loc.ownerCharacterIds ?? []) {
         expect(CHARACTER_MAP[cid], `invalid owner ${cid} on ${loc.id}`).toBeDefined();
       }
-      if (loc.linkedKyotoId) {
-        expect(LOCATION_MAP[loc.linkedKyotoId]?.kyotoCoord).toBeDefined();
-      }
-      if (loc.linkedArcadeId) {
-        expect(LOCATION_MAP[loc.linkedArcadeId]?.arcadeCoord).toBeDefined();
-      }
     }
-
-    for (const loc of KYOTO_LOCATIONS) {
-      const coord = loc.kyotoCoord!;
-      expect(coord.lat).toBeGreaterThan(34.9);
-      expect(coord.lat).toBeLessThan(35.1);
-      expect(coord.lng).toBeGreaterThan(135.7);
-      expect(coord.lng).toBeLessThan(135.85);
-    }
-  });
-
-  it("validates Kyoto routes and custom Tamako MapLibre vector style specification", () => {
-    for (const route of STORY_ROUTES) {
-      expect(route.path.length).toBeGreaterThanOrEqual(2);
-      for (const locId of route.locationIds) {
-        expect(LOCATION_MAP[locId]?.kyotoCoord).toBeDefined();
-      }
-    }
-
-    expect(TAMAKO_KYOTO_MAP_STYLE.version).toBe(8);
-    expect(TAMAKO_KYOTO_MAP_STYLE.sources.openmaptiles).toBeDefined();
-    expect(TAMAKO_KYOTO_MAP_STYLE.layers.length).toBeGreaterThanOrEqual(15);
   });
 });

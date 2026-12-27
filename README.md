@@ -1,45 +1,33 @@
-# 兔山商店街与京都剧情地图 · Tamako Story Map
+# 兔山剧情绘卷 · Tamako Story World Map
 
-在线地址：**[https://map.tamako.chius.dev](https://map.tamako.chius.dev)**
+[简体中文](./README.md) · **Live**: https://map.tamako.chius.dev
 
-《玉子市场》（TV 全 12 话，2013）与剧场版《玉子爱情故事》（2014）及短片《南国之岛的德拉酱》的**全视口三语（简体中文 / English / 日本語）交互式剧情与圣地巡礼地图**。以地图为核心舞台，通过顶部导航栏抽屉与弹窗按集数、真实人物头像与台词关键词探索每一幕剧照与名场面。
+《玉子市场》（*Tamako Market*）与剧场版《玉子爱情故事》（*Tamako Love Story*）**2.5D 手绘交互式剧情世界地图**——把整座兔山商店街、鸭川三角洲跳石、琵琶湖疏水通学路、兔山高校、JR 京都站以及南国与海滨明信片绘制于同一幅暖纸水彩手账绘卷之上，直接按人物头像与集数时间轴探索全部 **43 幕动画名场面**。
 
-## 核心功能
+---
 
-- **以交互式地图为核心的全屏体验（`100dvh`）**：
-  - **兔山商店街手绘风平面图**：忠实还原官网 `tamakomarket.com/map/` 街巷格局，绘入三色彩篷、各店铺雨棚暖帘、中央「サバさん」蓝鲭鱼、东支路二楼纸杯电话红线、**12 位街坊店主圆形肖像**与 **13 枚真实剧照热点圆章**，支持滚轮/触控缩放拖拽与键盘点选。
-  - **玉子和纸主题京都圣地矢量地图**：基于 MapLibre GL JS 与 OpenFreeMap 矢量瓦片定制 `tamako-web` 主题地图样式（和纸暖白底色、艾草绿森林公园、弹珠汽水蓝鸭川与琵琶湖疏水、卡仕达町家建筑、樱珊瑚铁道与豆沙红日文标注），覆盖出町桝形、鸭川三角洲跳石、藤森通学路、兔山高校原型与 JR 京都站等 **15 处真实坐标**与 **3 条巡礼动线**。
-- **真实动画剧照与人物肖像筛选**：
-  - **43 幕剧情真实剧照 + 28 处地标剧照**：地标卡片、事件手账与详情弹卡均镶嵌 `.tamako-photo-mount` 金框真实动画剧照。
-  - **22 位登场人物真实头像筛选**：涵盖北白川家、兔山高校同级生、大路家、南国来客与全部商店街店主（支持 OR / AND 多选匹配）。
-  - **导航抽屉与剧情巡游**：集数剧照筛选、人物头像筛选、关键词搜索、剧照事件手账、全话主创档案与德拉「上一幕 / 下一幕」巡游均通过顶部导航与悬浮坞即点即开，并实时同步 URL 查询参数。
+## 核心特色
 
-## 技术栈与 Cloudflare 部署
+- **2.5D 全手绘水彩箱庭世界地图**：2400×1600 高清手绘和纸底图叠加交互层，中央 C 位夸张呈现兔山商店街（入口双兔拱门、うさ湯、6 家主街名店、中央萨巴鱼十字路、たまや ↔ 大路屋对街二楼纸杯电话），周边自然衔接下鸭神社、鸭川跳石、出町柳站、京阪绿电车、通学疏水、红砖兔山高校与京都站月台。
+- **智能拍立得相纸叠卡 → 原位分镜展开**：总览时每座舞台保持精巧相纸叠卡不挡手绘建筑；点击舞台、放大镜头或按人物/集数筛选时，各幕剧照钉原位错落展开，并用 `① → ② → ③` 珊瑚红针脚虚线串起分镜动线。
+- **边缘双轴即时筛选坞（零遮挡）**：
+  - **上方人物头像栏**：默认一点即切 10 位核心角色或展开全部 **22 位** 街坊（含德拉吐槽），开启 **`同框 +`** 可多选求交集（如「玉子 × 饼藏」对手戏）。
+  - **底部集数胶片轴**：`全部 | 01–12 | 短篇 | 剧场版` 一键切换，带剧照悬浮预览与 `← 上一幕 / 下一幕 →` 顺次巡游。
+- **原位拍立得气泡卡**：点击剧照钉直接在建筑旁弹出动画剧照（可点开高清预览）、中/EN/日台词对照、剧情梗概、角色头像跳筛及一行轻量化京都现实取景注脚与 Google 地图直达。
+- **中 / EN / 日完整三语切换**：右上角一键切换语言，支持 URL 参数分享（`?lang=en&ep=movie`、`?char=tamako,mochizou&match=and` 等）与跨语种搜索。
 
-- **前端**：React 19 + TypeScript + Vite 8 + MapLibre GL JS
-- **托管平台**：Cloudflare Workers + Workers Static Assets（纯静态 SPA，零服务端运维）
-- **配置与 CLI**：`cf` CLI + `@cloudflare/vite-plugin` + [`cloudflare.config.ts`](cloudflare.config.ts)
-- **自定义域名与证书**：`map.tamako.chius.dev` 通过 Workers Custom Domain 自动完成 DNS 与 Edge TLS 证书签发，详见 [Cloudflare 资源调研文档](docs/cloudflare-resources.md)。
+---
 
-## 本地开发与验证
+## 本地开发与部署
 
 ```bash
-# 安装依赖
 pnpm install
-
-# 启动本地 Workers 运行时开发预览
-pnpm dev
-
-# 类型检查与单元测试（含全量剧照与头像静态资源校验）
 pnpm typecheck
 pnpm test
-
-# 构建 Cloudflare Build Output 并预演部署
 pnpm build
 pnpm deploy:dry-run
 ```
 
-## 致谢与声明
+生产环境通过 GitHub Actions + Official Cloudflare `cf` CLI 自动构建与部署至 `https://map.tamako.chius.dev`。
 
-- 资料与灵感参考：[tamakomarket.com](https://tamakomarket.com/)、[tamakolovestory.com](https://tamakolovestory.com/)、[出町桝形商店街专页](https://masugata.demachi.jp/tamakomarket/)、[awesome-tamako-market](https://github.com/chius-cc/awesome-tamako-market) 与 [usagiyama](https://github.com/chius-cc/usagiyama)。
-- 本站为爱好者制作的**非官方同人交互地图与圣地巡礼指南**，动画剧照、角色与设定著作权归 **©京都アニメーション／うさぎ山商店街** 所有；京都矢量地图数据来自 © OpenFreeMap 与 © OpenStreetMap contributors。
+> 非官方动画粉丝创作站点；作中剧照与角色版权均归 ©京都アニメーション／うさぎ山商店街 所有。

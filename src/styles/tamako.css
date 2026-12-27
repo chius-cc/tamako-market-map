@@ -1,335 +1,40 @@
 /* ==========================================================================
-   Tamako Web v2: Map-Centric Full-Viewport Shell, Drawers & Modals
+   Tamako Web v3: Full-Viewport Canvas Shell, Shared Pills & Badges
    ========================================================================== */
 
-.tamako-app-shell {
+.tamako-world-shell {
   height: 100vh;
   height: 100dvh;
   width: 100%;
-  display: flex;
-  flex-direction: column;
   overflow: hidden;
   background-color: var(--tamako-bg-washi);
 }
 
-/* 1. Top Navigation Bar with 3-Color Awning Ribbon (z-index: 99) */
-.tamako-topbar {
+.tamako-world-stage {
   position: relative;
-  z-index: 99;
-  flex-shrink: 0;
-  background: var(--tamako-header-glass);
-  backdrop-filter: blur(10px);
-  border-bottom: 2px solid var(--tamako-sakura);
-  box-shadow: 0 3px 14px rgba(142, 76, 40, 0.07);
-}
-
-.tamako-topbar-awning {
-  height: 5px;
-  width: 100%;
-  background: repeating-linear-gradient(
-    90deg,
-    #dbfdf6 0 44px,
-    #f9eded 44px 88px,
-    #f3fbd7 88px 132px
-  );
-}
-
-.tamako-topbar-inner {
-  max-width: 1640px;
-  margin: 0 auto;
-  padding: 8px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.tamako-brand-lockup {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-.tamako-brand-avatar {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--tamako-sakura);
-  background: var(--tamako-bg-blush);
-  flex-shrink: 0;
-}
-
-.tamako-brand-text {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.18;
-}
-
-.tamako-brand-title {
-  margin: 0;
-  font-family: var(--tamako-font-display);
-  font-size: 1.05rem;
-  font-weight: 900;
-  color: var(--tamako-ink);
-}
-
-.tamako-brand-sub {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--tamako-ink-muted);
-}
-
-.tamako-topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.tamako-topbar-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: nowrap;
-}
-
-/* Segmented Trilingual Capsule: 中 | EN | 日 */
-.tamako-lang-switch {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px;
-  border-radius: var(--tamako-radius-pill);
-  background: var(--tamako-bg-custard);
-  border: 1.5px solid var(--tamako-frame-gold);
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.tamako-lang-btn {
-  min-width: 28px;
-  height: 30px;
-  padding: 0 7px;
-  border: 0;
-  border-radius: var(--tamako-radius-pill);
-  background: transparent;
-  color: var(--tamako-ink-roast);
-  font-family: var(--tamako-font-display);
-  font-size: 0.75rem;
-  font-weight: 900;
-  cursor: pointer;
-  transition: all 0.16s var(--tamako-ease);
-}
-
-.tamako-lang-btn:hover {
-  color: var(--tamako-ink);
-}
-
-.tamako-lang-btn[aria-pressed='true'] {
-  background: var(--tamako-ink);
-  color: #ffffff;
-}
-
-.tamako-nav-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 5px 12px;
-  border-radius: var(--tamako-radius-pill);
-  border: 1.5px solid var(--tamako-rule-petal);
-  background: var(--tamako-surface);
-  color: var(--tamako-ink);
-  font-family: var(--tamako-font-display);
-  font-size: 0.83rem;
-  font-weight: 900;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    background-color 0.16s ease-out,
-    border-color 0.16s ease-out,
-    transform 0.16s var(--tamako-ease);
-}
-
-.tamako-nav-pill:hover {
-  background: var(--tamako-bg-blush);
-  border-color: var(--tamako-sakura);
-  transform: translateY(-1px);
-}
-
-.tamako-nav-pill.is-custard {
-  background: var(--tamako-bg-custard);
-  border-color: var(--tamako-frame-gold);
-  color: var(--tamako-ink-roast);
-}
-
-.tamako-nav-pill.is-active {
-  background: var(--tamako-bg-blush);
-  border-color: var(--tamako-link);
-  color: var(--tamako-link);
-}
-
-.tamako-nav-mini-avatar {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid var(--tamako-demachi-sky);
-}
-
-.tamako-avatar-stack {
-  display: inline-flex;
-  align-items: center;
-}
-
-.tamako-avatar-stack img {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid #ffffff;
-  margin-left: -6px;
-}
-
-.tamako-avatar-stack img:first-child {
-  margin-left: 0;
-}
-
-.tamako-nav-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 19px;
-  height: 19px;
-  padding: 0 5px;
-  border-radius: 9999px;
-  background: var(--tamako-link);
-  color: #ffffff;
-  font-size: 0.7rem;
-  font-weight: 900;
-}
-
-.tamako-mobile-triggers {
-  display: none;
-  align-items: center;
-  gap: 6px;
-}
-
-.tamako-mobile-quickbtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 38px;
-  padding: 4px 11px;
-  border-radius: var(--tamako-radius-pill);
-  border: 1.5px solid #ffffff;
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--tamako-ink);
-  font-size: 0.8rem;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.tamako-burger {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 40px;
-  height: 40px;
-  padding: 11px 8px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
-  background: var(--tamako-link);
-  cursor: pointer;
-}
-
-.tamako-burger span {
-  display: block;
-  width: 100%;
-  height: 2.5px;
-  border-radius: 2px;
-  background: #ffffff;
-  transition: transform 0.25s ease-out, opacity 0.2s ease-out;
-}
-
-.tamako-topbar.is-open .tamako-burger span:nth-child(1) {
-  transform: translateY(6.2px) rotate(-45deg);
-}
-.tamako-topbar.is-open .tamako-burger span:nth-child(2) {
-  opacity: 0;
-}
-.tamako-topbar.is-open .tamako-burger span:nth-child(3) {
-  transform: translateY(-6.2px) rotate(45deg);
-}
-
-.tamako-mobile-menu {
-  padding: 12px 14px 16px;
-  background: var(--tamako-drawer-pink);
-  border-top: 1px dashed #ffffff;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.tamako-mobile-menu-btn {
-  width: 100%;
-  min-height: 42px;
-  padding: 8px 16px;
-  border-radius: 14px;
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--tamako-ink);
-  font-family: var(--tamako-font-display);
-  font-size: 0.92rem;
-  font-weight: 900;
-  text-align: left;
-  cursor: pointer;
-}
-
-/* 2. Shared Primitives: Gold Photo Mount, Buttons, Badges, Charts */
-.tamako-stitch-hr {
-  border: 0;
-  border-bottom: 1.5px dotted var(--tamako-rule-stitch);
-  margin: 18px 0;
-}
-
-.tamako-photo-mount {
-  padding: 4px;
-  background: var(--tamako-surface);
-  border: 1.5px solid var(--tamako-frame-gold);
-  border-radius: var(--tamako-radius-thumb);
-  transition: border-color 0.2s ease-out, transform 0.2s var(--tamako-ease);
-}
-
-.tamako-photo-mount:hover {
-  border-color: var(--tamako-frame-gold-hover);
-}
-
-.tamako-photo-mount img {
-  display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  border-radius: 5px;
+  overflow: hidden;
 }
 
+/* Shared Pills, Scene Tags & Character Chips (WCAG AA verified) */
 .tamako-pill-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 5px 14px;
+  gap: 5px;
+  min-height: 32px;
+  padding: 4px 12px;
   border-radius: var(--tamako-radius-pill);
   border: 1.5px solid var(--tamako-rule-petal);
   background: var(--tamako-surface);
   color: var(--tamako-ink);
-  font-size: 0.83rem;
-  font-weight: 700;
+  font-family: var(--tamako-font-display);
+  font-size: 0.78rem;
+  font-weight: 900;
   cursor: pointer;
-  text-decoration: none;
   white-space: nowrap;
+  text-decoration: none;
   transition:
     background-color 0.16s ease-out,
     border-color 0.16s ease-out,
@@ -339,11 +44,6 @@
 .tamako-pill-btn:hover:not(:disabled) {
   background: var(--tamako-bg-blush);
   border-color: var(--tamako-sakura);
-}
-
-.tamako-pill-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
 }
 
 .tamako-pill-btn.is-primary {
@@ -367,20 +67,24 @@
   border-color: var(--tamako-frame-gold-hover);
 }
 
-.tamako-stat-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 12px;
-  border-radius: var(--tamako-radius-pill);
-  font-size: 0.78rem;
-  font-weight: 700;
+.tamako-photo-mount {
+  padding: 4px;
+  background: var(--tamako-surface);
+  border: 1.5px solid var(--tamako-frame-gold);
+  border-radius: var(--tamako-radius-thumb);
+  transition: border-color 0.18s ease-out, transform 0.18s var(--tamako-ease);
 }
 
-.tamako-stat-pill.is-sakura {
-  background: var(--tamako-bg-blush);
-  color: var(--tamako-ink);
-  border: 1px solid var(--tamako-rule-petal);
+.tamako-photo-mount:hover {
+  border-color: var(--tamako-frame-gold-hover);
+}
+
+.tamako-photo-mount img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
 }
 
 .tamako-ep-count {
@@ -393,395 +97,8 @@
   border-radius: 9999px;
   background: var(--tamako-bg-custard);
   color: var(--tamako-ink-roast);
-  font-size: 0.72rem;
-  font-weight: 900;
-}
-
-.tamako-chip-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 7px;
-}
-
-.tamako-ep-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 4px 12px;
-  border-radius: var(--tamako-radius-pill);
-  border: 1.5px solid var(--tamako-rule-petal);
-  background: var(--tamako-surface);
-  color: var(--tamako-ink);
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.tamako-ep-chip:hover {
-  background: var(--tamako-bg-blush);
-  border-color: var(--tamako-sakura);
-}
-
-.tamako-ep-chip[aria-pressed='true'] {
-  background: var(--tamako-link);
-  border-color: var(--tamako-link);
-  color: #ffffff;
-}
-
-.tamako-ep-chip[aria-pressed='true'] .tamako-ep-count {
-  background: rgba(255, 255, 255, 0.24);
-  color: #ffffff;
-}
-
-/* 3. Slide-Over Drawers: FilterDrawer & EventDirectoryDrawer (z-index: 930 / 940) */
-.tamako-drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 930;
-  background: rgba(92, 34, 38, 0.36);
-  backdrop-filter: blur(3px);
-  display: flex;
-  justify-content: flex-end;
-}
-
-.tamako-drawer-panel {
-  position: relative;
-  z-index: 940;
-  width: min(100%, 720px);
-  height: 100%;
-  overflow-y: auto;
-  background: var(--tamako-surface);
-  border-left: 2.5px solid var(--tamako-petal);
-  box-shadow: -12px 0 32px rgba(142, 76, 40, 0.18);
-  padding: clamp(16px, 2.8vw, 28px);
-}
-
-.tamako-drawer-panel--wide {
-  width: min(100%, 920px);
-}
-
-.tamako-drawer-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1.5px dotted var(--tamako-rule-stitch);
-  margin-bottom: 16px;
-}
-
-.tamako-drawer-sub {
-  margin: 4px 0 0;
-  font-size: 0.84rem;
-  color: var(--tamako-ink-roast);
-}
-
-.tamako-drawer-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.tamako-search-input-wrap {
-  position: relative;
-  flex: 1 1 240px;
-}
-
-.tamako-search-input {
-  width: 100%;
-  min-height: 40px;
-  padding: 7px 36px 7px 15px;
-  border-radius: var(--tamako-radius-pill);
-  border: 1.5px solid var(--tamako-rule-craft);
-  background: var(--tamako-bg-ivory);
-  color: var(--tamako-ink);
-  font-size: 0.88rem;
-  font-weight: 600;
-}
-
-.tamako-search-input::placeholder {
-  color: var(--tamako-ink-muted);
-}
-
-.tamako-search-clear {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 28px;
-  height: 28px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--tamako-bg-blush);
-  color: var(--tamako-ink);
-  cursor: pointer;
-  font-weight: 900;
-}
-
-.tamako-work-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-.tamako-work-tab {
-  min-height: 36px;
-  padding: 5px 14px;
-  border-radius: var(--tamako-radius-pill);
-  border: 1.5px solid var(--tamako-rule-craft);
-  background: var(--tamako-bg-washi);
-  color: var(--tamako-ink-roast);
-  font-weight: 700;
-  font-size: 0.82rem;
-  cursor: pointer;
-}
-
-.tamako-work-tab[aria-pressed='true'] {
-  background: var(--tamako-ink);
-  border-color: var(--tamako-ink);
-  color: #ffffff;
-}
-
-.tamako-filter-block {
-  margin-top: 8px;
-}
-
-.tamako-filter-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.tamako-filter-label {
-  font-size: 0.88rem;
-  font-weight: 900;
-  color: var(--tamako-ink);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* Episode Photo Cards in FilterDrawer */
-.tamako-ep-photo-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-  gap: 10px;
-}
-
-.tamako-ep-photo-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 7px;
-  border-radius: 14px;
-  border: 1.5px solid var(--tamako-rule-petal);
-  background: var(--tamako-bg-ivory);
-  color: var(--tamako-ink);
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.16s var(--tamako-ease), border-color 0.16s ease-out;
-}
-
-.tamako-ep-photo-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--tamako-sakura);
-}
-
-.tamako-ep-photo-card[aria-pressed='true'] {
-  background: var(--tamako-bg-blush);
-  border-color: var(--tamako-link);
-  box-shadow: 0 0 0 2px rgba(191, 59, 94, 0.2);
-}
-
-.tamako-ep-photo-card.is-empty {
-  opacity: 0.5;
-}
-
-.tamako-ep-card-img {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-}
-
-.tamako-ep-card-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0 2px;
-}
-
-.tamako-ep-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.78rem;
-}
-
-.tamako-ep-card-title {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--tamako-ink-roast);
-  line-height: 1.35;
-}
-
-/* Character Avatar Cards in FilterDrawer */
-.tamako-circle-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.tamako-circle-box {
-  background: var(--tamako-bg-washi);
-  border: 1px dashed var(--tamako-rule-craft);
-  border-radius: 16px;
-  padding: 10px 12px;
-}
-
-.tamako-circle-title {
-  margin: 0 0 8px;
-  font-size: 0.8rem;
-  font-weight: 900;
-  color: var(--tamako-ink);
-}
-
-.tamako-char-avatar-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-  gap: 8px;
-}
-
-.tamako-char-avatar-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 9px;
-  border-radius: 14px;
-  border: 1.5px solid var(--tamako-rule-craft);
-  background: var(--tamako-surface);
-  color: var(--tamako-ink);
-  text-align: left;
-  cursor: pointer;
-  transition: transform 0.15s ease-out, border-color 0.15s ease-out;
-}
-
-.tamako-char-avatar-btn:hover {
-  transform: translateY(-1px);
-  border-color: var(--tamako-sakura);
-}
-
-.tamako-char-avatar-btn[aria-pressed='true'] {
-  background: var(--tamako-ink);
-  border-color: var(--tamako-ink);
-  color: #ffffff;
-}
-
-.tamako-char-avatar-btn.is-empty {
-  opacity: 0.48;
-}
-
-.tamako-char-avatar-img {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 2px solid var(--tamako-sakura);
-  flex-shrink: 0;
-}
-
-.tamako-char-avatar-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.tamako-char-avatar-info strong {
-  font-size: 0.82rem;
-  font-weight: 900;
-}
-
-.tamako-char-avatar-info small {
   font-size: 0.7rem;
-  color: var(--tamako-ink-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.tamako-char-avatar-btn[aria-pressed='true'] .tamako-char-avatar-info small {
-  color: rgba(255, 255, 255, 0.85);
-}
-
-.tamako-char-avatar-btn[aria-pressed='true'] .tamako-ep-count {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-}
-
-/* 4. EventDirectory Cards & Character Chips */
-.tamako-group-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 20px 0 12px;
-  padding-bottom: 6px;
-  border-bottom: 1.5px dotted var(--tamako-rule-stitch);
-}
-
-.tamako-group-heading h3 {
-  margin: 0;
-  font-size: 1.05rem;
   font-weight: 900;
-  color: var(--tamako-ink);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.tamako-event-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr));
-  gap: 14px;
-}
-
-.tamako-event-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px;
-  background: var(--tamako-bg-ivory);
-  border-radius: 18px;
-  border: 1.5px solid var(--tamako-frame-gold);
-  transition: transform 0.18s var(--tamako-ease), border-color 0.18s ease-out;
-}
-
-.tamako-event-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--tamako-frame-gold-hover);
-}
-
-.tamako-event-card-still {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-}
-
-.tamako-event-card-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
 
 .tamako-scene-tag {
@@ -790,8 +107,9 @@
   gap: 4px;
   padding: 2px 9px;
   border-radius: var(--tamako-radius-pill);
-  font-size: 0.73rem;
+  font-size: 0.72rem;
   font-weight: 900;
+  white-space: nowrap;
 }
 
 .tamako-scene-tag.tone-sakura {
@@ -799,356 +117,153 @@
   color: var(--tamako-ink);
   border: 1px solid var(--tamako-sakura);
 }
+
 .tamako-scene-tag.tone-apricot {
   background: var(--tamako-apricot);
   color: var(--tamako-apricot-ink);
 }
+
 .tamako-scene-tag.tone-mint {
   background: var(--tamako-mint);
   color: var(--tamako-mint-ink);
 }
+
 .tamako-scene-tag.tone-sky {
-  background: var(--tamako-sky);
-  color: var(--tamako-sky-ink);
+  background: #e1f4ff;
+  color: var(--tamako-ink-navy);
+  border: 1px solid var(--tamako-demachi-sky);
 }
+
 .tamako-scene-tag.tone-leaf {
-  background: var(--tamako-leaf);
+  background: #eef9df;
   color: var(--tamako-leaf-ink);
+  border: 1px solid var(--tamako-leaf);
 }
+
 .tamako-scene-tag.tone-navy {
   background: var(--tamako-demachi-navy);
   color: #ffffff;
 }
 
-.tamako-event-title {
-  margin: 0;
-  font-size: 0.96rem;
-  font-weight: 900;
-  color: var(--tamako-ink);
-  line-height: 1.4;
-}
-
-.tamako-event-summary {
-  margin: 0;
-  font-size: 0.84rem;
-  color: var(--tamako-ink-roast);
-  line-height: 1.6;
-}
-
-.tamako-event-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.tamako-char-mini-with-avatar {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px 2px 3px;
-  border-radius: 9999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.tamako-char-mini-with-avatar img {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
 .tamako-char-chip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 3px 11px 3px 5px;
+  gap: 5px;
+  min-height: 28px;
+  padding: 2px 10px 2px 3px;
   border-radius: var(--tamako-radius-pill);
-  border: 1.5px solid var(--tamako-rule-craft);
-  background: var(--tamako-surface);
-  color: var(--tamako-ink-roast);
-  font-size: 0.8rem;
-  font-weight: 700;
+  border: 1.5px solid;
+  font-size: 0.74rem;
+  font-weight: 900;
   cursor: pointer;
+  transition: transform 0.14s var(--tamako-ease);
+}
+
+.tamako-char-chip:hover {
+  transform: translateY(-1px);
 }
 
 .tamako-char-chip--avatar img {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   object-fit: cover;
-}
-
-.tamako-event-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px dotted var(--tamako-rule-craft);
-}
-
-/* 5. Alternating Rounded Spec Table (.tamako-chart) & Staff Reply */
-.tamako-chart {
-  border: 1px solid var(--tamako-petal);
-  border-radius: var(--tamako-radius-island-sm);
-  overflow: hidden;
-  margin: 12px 0 18px;
-}
-
-.tamako-chart-row {
-  display: grid;
-  grid-template-columns: 155px minmax(0, 1fr);
-  min-height: 3.1rem;
-}
-
-.tamako-chart-row + .tamako-chart-row {
-  border-top: 1px solid var(--tamako-petal);
-}
-
-.tamako-chart-row dt {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 12px;
-  text-align: center;
-  font-weight: 900;
-  font-size: 0.86rem;
-  color: #ffffff;
-}
-
-.tamako-chart-row:nth-child(odd) dt {
-  background: var(--tamako-link);
-}
-
-.tamako-chart-row:nth-child(even) dt {
-  background: var(--tamako-ink);
-}
-
-.tamako-chart-row dd {
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 16px;
-  font-weight: 600;
-  color: var(--tamako-ink);
-}
-
-.tamako-chart-row:nth-child(odd) dd {
-  background: var(--tamako-surface);
-}
-
-.tamako-chart-row:nth-child(even) dd {
-  background: var(--tamako-bg-blush);
-}
-
-.tamako-archive-ep-row {
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-}
-
-.tamako-archive-ep-still {
-  width: 156px;
-  aspect-ratio: 16 / 9;
+  border: 1.5px solid #ffffff;
   flex-shrink: 0;
 }
 
-.tamako-staff-reply {
-  margin-top: 10px;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: var(--tamako-bg-blush);
-  border-left: 3.5px solid var(--tamako-reply-warm);
-  color: var(--tamako-reply-warm);
-  font-size: 0.85rem;
-  font-weight: 700;
+/* Trilingual Capsule: 中 | EN | 日 */
+.tamako-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--tamako-radius-pill);
+  background: rgba(255, 253, 246, 0.94);
+  border: 1.5px solid var(--tamako-frame-gold);
+  box-shadow: var(--tamako-shadow-soft);
+  gap: 2px;
+  flex-shrink: 0;
 }
 
-/* 6. Modals: EventModal & ArchiveModal (z-index: 1040 / 1050) */
-.tamako-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1040;
-  background: rgba(92, 34, 38, 0.44);
-  backdrop-filter: blur(4px);
-  display: flex;
+.tamako-lang-btn {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--tamako-radius-pill);
+  background: transparent;
+  color: var(--tamako-ink-roast);
+  font-family: var(--tamako-font-display);
+  font-size: 0.74rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: all 0.15s var(--tamako-ease);
+}
+
+.tamako-lang-btn:hover {
+  color: var(--tamako-ink);
+}
+
+.tamako-lang-btn[aria-pressed='true'] {
+  background: var(--tamako-ink);
+  color: #ffffff;
+}
+
+/* Stepper Buttons */
+.tamako-step-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
-}
-
-.tamako-modal-card {
-  position: relative;
-  z-index: 1050;
-  width: 100%;
-  max-width: 760px;
-  max-height: min(90dvh, 860px);
-  overflow-y: auto;
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: var(--tamako-radius-pill);
+  border: 1.5px solid var(--tamako-rule-petal);
   background: var(--tamako-surface);
-  border-radius: var(--tamako-radius-island);
-  border: 2px solid var(--tamako-petal);
-  box-shadow: var(--tamako-shadow-card);
-  padding: clamp(18px, 3vw, 30px);
+  color: var(--tamako-ink);
+  font-family: var(--tamako-font-display);
+  font-size: 0.74rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease-out;
 }
 
-.tamako-modal-card--wide {
-  max-width: 940px;
+.tamako-step-btn:hover:not(:disabled) {
+  background: var(--tamako-bg-blush);
+  border-color: var(--tamako-sakura);
 }
 
-.tamako-modal-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+.tamako-step-btn.is-primary {
+  background: var(--tamako-link);
+  border-color: var(--tamako-link);
+  color: #ffffff;
 }
 
-.tamako-modal-still {
-  margin: 14px 0;
-  width: 100%;
-  aspect-ratio: 16 / 9;
+.tamako-step-btn.is-primary:hover:not(:disabled) {
+  background: var(--tamako-ink);
+  border-color: var(--tamako-ink);
 }
 
-.tamako-modal-close {
-  width: 42px;
-  height: 42px;
+.tamako-step-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tamako-popover-close {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
   border-radius: 50%;
   border: 1.5px solid var(--tamako-rule-petal);
   background: var(--tamako-bg-blush);
   color: var(--tamako-ink);
-  font-size: 1.3rem;
   font-weight: 900;
+  font-size: 1rem;
+  line-height: 1;
   cursor: pointer;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
-.tamako-modal-close:hover {
+.tamako-popover-close:hover {
   background: var(--tamako-sakura);
   color: #ffffff;
-}
-
-.tamako-quote-box {
-  margin: 12px 0;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: var(--tamako-bg-custard);
-  border: 1px dashed var(--tamako-frame-gold-hover);
-}
-
-.tamako-quote-ja {
-  margin: 0 0 3px;
-  font-weight: 900;
-  color: var(--tamako-ink);
-  font-size: 0.96rem;
-}
-
-.tamako-quote-zh {
-  margin: 0;
-  color: var(--tamako-ink-roast);
-  font-weight: 700;
-  font-size: 0.88rem;
-}
-
-/* ==========================================================================
-   Responsive Breakpoints for Topbar & Modals
-   ========================================================================== */
-@media (max-width: 1280px) {
-  .tamako-brand-sub {
-    display: none;
-  }
-
-  .tamako-nav-pill {
-    padding: 4px 8px;
-    font-size: 0.77rem;
-  }
-}
-
-@media (max-width: 1120px) {
-  .tamako-topbar-actions {
-    display: none;
-  }
-
-  .tamako-mobile-triggers {
-    display: inline-flex;
-  }
-}
-
-@media (max-width: 680px) {
-  .tamako-topbar {
-    background: var(--tamako-drawer-pink);
-    border-bottom: 1.5px solid #f66e75;
-  }
-
-  .tamako-topbar-inner {
-    flex-wrap: wrap;
-    padding: 6px 8px 8px;
-    gap: 6px;
-  }
-
-  .tamako-brand-lockup {
-    gap: 6px;
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-
-  .tamako-brand-avatar {
-    width: 30px;
-    height: 30px;
-    border-color: #ffffff;
-  }
-
-  .tamako-brand-title {
-    font-size: 0.88rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .tamako-topbar-right {
-    gap: 5px;
-  }
-
-  .tamako-lang-btn {
-    min-width: 24px;
-    height: 27px;
-    padding: 0 5px;
-    font-size: 0.7rem;
-  }
-
-  .tamako-mobile-quickbtn {
-    min-height: 33px;
-    padding: 3px 8px;
-    font-size: 0.74rem;
-  }
-
-  .tamako-burger {
-    width: 34px;
-    height: 34px;
-    padding: 9px 7px;
-  }
-
-  .tamako-topbar-switch {
-    order: 3;
-    width: 100%;
-  }
-
-  .tamako-chart-row {
-    grid-template-columns: 1fr;
-  }
-
-  .tamako-archive-ep-still {
-    width: 100%;
-  }
-
-  .tamako-modal-card {
-    border-radius: var(--tamako-radius-island-sm);
-    padding: 16px;
-  }
 }
