@@ -63,6 +63,32 @@ export interface UiMessages {
   popoverGoogleMaps: string;
   popoverCollapseStackBtn: string;
   lightboxCloseAria: string;
+
+  // Top-Right Directory Menu & Fullscreen Overlay
+  menuOpenAria: string;
+  menuCloseAria: string;
+  menuDialogAria: string;
+  menuTagline: string;
+  menuTiles: {
+    overviewTitle: string;
+    overviewSub: string;
+    loveStoryTitle: string;
+    loveStorySub: string;
+    coStarTitle: string;
+    coStarSub: string;
+    castTitle: string;
+    castSub: string;
+  };
+  menuResourcesTitle: string;
+  menuShortcutsAria: string;
+  menuShortcuts: { key: string; label: string }[];
+  menuLinks: {
+    awesomeRepo: string;
+    officialTv: string;
+    officialMovie: string;
+    sourceCode: string;
+  };
+  menuDisclaimer: string;
 }
 
 const EP_SHORT_TAGS_ZH: Record<string, string> = {
@@ -196,6 +222,36 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
     popoverGoogleMaps: "Google 地图 ↗",
     popoverCollapseStackBtn: "收起展开",
     lightboxCloseAria: "关闭高清剧照预览",
+
+    menuOpenAria: "打开导航目录",
+    menuCloseAria: "关闭导航目录",
+    menuDialogAria: "导航目录",
+    menuTagline: "“人人都爱着某个人。” 在手绘 2.5D 兔山商店街与京都地图上，按人物与集数重温 43 幕名场面。",
+    menuTiles: {
+      overviewTitle: "全域剧情地图",
+      overviewSub: "25 处舞台 · 43 幕名场面",
+      loveStoryTitle: "玉子爱情故事",
+      loveStorySub: "剧场版 7 幕动线",
+      coStarTitle: "玉子 × 饼藏",
+      coStarSub: "同框对手戏 (AND)",
+      castTitle: "兔山街坊名鉴",
+      castSub: "22 位登场人物一览",
+    },
+    menuResourcesTitle: "精选资料",
+    menuShortcutsAria: "快捷键与手势提示",
+    menuShortcuts: [
+      { key: "拖拽", label: "平移地图" },
+      { key: "滚轮", label: "缩放视角" },
+      { key: "/", label: "搜索台词与地点" },
+      { key: "Esc", label: "关闭浮层" },
+    ],
+    menuLinks: {
+      awesomeRepo: "Awesome Tamako Market",
+      officialTv: "动画官网",
+      officialMovie: "剧场版官网",
+      sourceCode: "GitHub",
+    },
+    menuDisclaimer: "非官方同人交互项目 · 原作 ©京都アニメーション／うさぎ山商店街",
   },
 
   en: {
@@ -277,6 +333,36 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
     popoverGoogleMaps: "Google Maps ↗",
     popoverCollapseStackBtn: "Fold stack",
     lightboxCloseAria: "Close enlarged anime still",
+
+    menuOpenAria: "Open navigation menu",
+    menuCloseAria: "Close navigation menu",
+    menuDialogAria: "Navigation menu",
+    menuTagline: '"Everybody loves somebody." Explore 43 curated scenes across hand-painted Usagiyama Shopping Arcade & Kyoto.',
+    menuTiles: {
+      overviewTitle: "Full World Map",
+      overviewSub: "25 Stages · 43 Scenes",
+      loveStoryTitle: "Tamako Love Story",
+      loveStorySub: "7-scene film route",
+      coStarTitle: "Tamako × Mochizou",
+      coStarSub: "Co-starring scenes (AND)",
+      castTitle: "Usagiyama Cast",
+      castSub: "All 22 neighbors & friends",
+    },
+    menuResourcesTitle: "Curated Links",
+    menuShortcutsAria: "Keyboard & gesture shortcuts",
+    menuShortcuts: [
+      { key: "Drag", label: "Pan map" },
+      { key: "Scroll", label: "Zoom" },
+      { key: "/", label: "Search quotes & spots" },
+      { key: "Esc", label: "Close overlay" },
+    ],
+    menuLinks: {
+      awesomeRepo: "Awesome Tamako Market",
+      officialTv: "TV Official Site",
+      officialMovie: "Film Official Site",
+      sourceCode: "GitHub",
+    },
+    menuDisclaimer: "Unofficial fan-made interactive map · Original © Kyoto Animation / Usagiyama Shopping District",
   },
 
   ja: {
@@ -358,5 +444,35 @@ export const UI_MESSAGES: Record<Locale, UiMessages> = {
     popoverGoogleMaps: "Google マップ ↗",
     popoverCollapseStackBtn: "カードをまとめる",
     lightboxCloseAria: "拡大画像を閉じる",
+
+    menuOpenAria: "ナビゲーションメニューを開く",
+    menuCloseAria: "ナビゲーションメニューを閉じる",
+    menuDialogAria: "ナビゲーションメニュー",
+    menuTagline: "「だれもが、だれかを好きになる。」手描き2.5Dのうさぎ山商店街と京都マップで全43シーンをめぐろう。",
+    menuTiles: {
+      overviewTitle: "全景物語マップ",
+      overviewSub: "25舞台・全43シーン",
+      loveStoryTitle: "たまこラブストーリー",
+      loveStorySub: "劇場版 7シーン動線",
+      coStarTitle: "たまこ × もち蔵",
+      coStarSub: "共演シーン絞り込み",
+      castTitle: "うさぎ山のみんな",
+      castSub: "全22キャラクター一覧",
+    },
+    menuResourcesTitle: "関連リンク",
+    menuShortcutsAria: "操作・ショートカット案内",
+    menuShortcuts: [
+      { key: "ドラッグ", label: "マップ移動" },
+      { key: "ホイール", label: "拡大縮小" },
+      { key: "/", label: "セリフ・場所を検索" },
+      { key: "Esc", label: "閉じる" },
+    ],
+    menuLinks: {
+      awesomeRepo: "Awesome Tamako Market",
+      officialTv: "TV公式サイト",
+      officialMovie: "劇場版公式サイト",
+      sourceCode: "GitHub",
+    },
+    menuDisclaimer: "非公式ファンメイドマップ · 原作 ©京都アニメーション／うさぎ山商店街",
   },
 };

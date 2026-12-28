@@ -3,6 +3,7 @@ import { CHARACTERS } from "../data/characters";
 import { EPISODES } from "../data/episodes";
 import { STORY_EVENTS } from "../data/events";
 import { LOCATIONS } from "../data/locations";
+import { pickLocalized, RESOURCE_CATEGORIES } from "../data/resources";
 import {
   localizeCharacter,
   localizeEpisode,
@@ -121,6 +122,15 @@ describe("Trilingual (zh / en / ja) coverage & localization", () => {
       expect(UI_MESSAGES[locale].brandTitle.length).toBeGreaterThan(0);
       expect(Object.keys(UI_MESSAGES[locale].zoneCaptions)).toHaveLength(5);
       expect(UI_MESSAGES[locale].charCoStarBtn.length).toBeGreaterThan(0);
+      expect(UI_MESSAGES[locale].menuTagline.length).toBeGreaterThan(0);
+      expect(UI_MESSAGES[locale].menuShortcuts.length).toBeGreaterThanOrEqual(4);
+      for (const cat of RESOURCE_CATEGORIES) {
+        expect(pickLocalized(cat.title, locale).length).toBeGreaterThan(0);
+        for (const item of cat.items) {
+          expect(pickLocalized(item.title, locale).length).toBeGreaterThan(0);
+          expect(pickLocalized(item.description, locale).length).toBeGreaterThan(0);
+        }
+      }
     }
 
     const qsEn = serializeUrlState({

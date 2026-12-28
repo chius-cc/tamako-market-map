@@ -16,18 +16,22 @@ export function TopHudBar({
   hasFilters,
   matchedCount,
   totalCount,
+  menuOpen,
   onSelectZone,
   onChangeQuery,
   onResetFilters,
+  onToggleMenu,
 }: {
   activeZone: WorldZone;
   query: string;
   hasFilters: boolean;
   matchedCount: number;
   totalCount: number;
+  menuOpen: boolean;
   onSelectZone: (zone: WorldZone) => void;
   onChangeQuery: (q: string) => void;
   onResetFilters: () => void;
+  onToggleMenu: () => void;
 }) {
   const { locale, setLocale, ui } = useI18n();
   const [searchOpen, setSearchOpen] = useState(Boolean(query.trim()));
@@ -36,6 +40,7 @@ export function TopHudBar({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (
+        !menuOpen &&
         e.key === "/" &&
         !e.metaKey &&
         !e.ctrlKey &&
@@ -48,7 +53,7 @@ export function TopHudBar({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (query.trim() && !searchOpen) {
@@ -168,6 +173,21 @@ export function TopHudBar({
             </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          className={`tamako-menu-btn ${menuOpen ? "is-open" : ""}`}
+          aria-label={menuOpen ? ui.menuCloseAria : ui.menuOpenAria}
+          title={menuOpen ? ui.menuCloseAria : ui.menuOpenAria}
+          aria-expanded={menuOpen}
+          onClick={onToggleMenu}
+        >
+          <span className="tamako-menu-btn-lines" aria-hidden="true">
+            <span className="tamako-menu-btn-line" />
+            <span className="tamako-menu-btn-line" />
+            <span className="tamako-menu-btn-line" />
+          </span>
+        </button>
       </div>
     </header>
   );

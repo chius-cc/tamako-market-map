@@ -359,6 +359,104 @@
   pointer-events: none;
 }
 
+.tamako-hud-top-stack.is-menu-open {
+  z-index: 90;
+}
+
+.tamako-hud-top-stack.is-menu-open > :not(.tamako-top-hud),
+.tamako-hud-top-stack.is-menu-open .tamako-hud-left,
+.tamako-hud-top-stack.is-menu-open .tamako-search-trigger,
+.tamako-hud-top-stack.is-menu-open .tamako-inline-search {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tamako-menu-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 12px;
+  border: 1.5px solid var(--tamako-sakura);
+  background: rgba(255, 253, 246, 0.96);
+  box-shadow: var(--tamako-shadow-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    transform 0.25s var(--tamako-ease),
+    border-radius 0.25s var(--tamako-ease),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.tamako-menu-btn:hover {
+  background: var(--tamako-bg-blush);
+  transform: scale(1.05);
+}
+
+.tamako-menu-btn.is-open {
+  border-radius: 50%;
+  background: var(--tamako-ink);
+  border-color: var(--tamako-ink);
+}
+
+.tamako-menu-btn-lines {
+  position: relative;
+  width: 16px;
+  height: 12px;
+  display: block;
+}
+
+.tamako-menu-btn-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2.4px;
+  border-radius: 9999px;
+  transition:
+    transform 0.28s var(--tamako-ease),
+    top 0.28s var(--tamako-ease),
+    opacity 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.tamako-menu-btn-line:nth-child(1) {
+  top: 0;
+  background: var(--tamako-sakura);
+}
+
+.tamako-menu-btn-line:nth-child(2) {
+  top: calc(50% - 1.2px);
+  background: var(--tamako-apricot);
+}
+
+.tamako-menu-btn-line:nth-child(3) {
+  bottom: 0;
+  background: var(--tamako-mint);
+}
+
+.tamako-menu-btn.is-open .tamako-menu-btn-line {
+  background: #ffffff;
+}
+
+.tamako-menu-btn.is-open .tamako-menu-btn-line:nth-child(1) {
+  top: calc(50% - 1.2px);
+  transform: rotate(45deg);
+}
+
+.tamako-menu-btn.is-open .tamako-menu-btn-line:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.3);
+}
+
+.tamako-menu-btn.is-open .tamako-menu-btn-line:nth-child(3) {
+  bottom: auto;
+  top: calc(50% - 1.2px);
+  transform: rotate(-45deg);
+}
+
 .tamako-top-hud {
   width: 100%;
   display: flex;
@@ -1391,5 +1489,500 @@
 
   .tamako-step-counter {
     display: none;
+  }
+
+  .tamako-menu-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+  }
+
+  .tamako-menu-btn-lines {
+    width: 14px;
+    height: 10px;
+  }
+}
+
+/* ==========================================================================
+   Fullscreen Directory Menu Overlay (Aligned with CITY series, Tamako tokens)
+   ========================================================================== */
+.tamako-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 88;
+  background-color: rgba(251, 248, 241, 0.95);
+  background-image: radial-gradient(
+    rgba(216, 189, 163, 0.32) 1.1px,
+    transparent 1.1px
+  );
+  background-size: 16px 16px;
+  backdrop-filter: blur(12px);
+  overflow-y: auto;
+  padding: 72px 24px 36px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.015);
+  transition:
+    opacity 0.24s ease,
+    transform 0.28s var(--tamako-ease),
+    visibility 0.24s ease;
+}
+
+.tamako-menu-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.tamako-menu-inner {
+  width: 100%;
+  max-width: 840px;
+  margin: auto;
+  display: grid;
+  gap: 20px;
+}
+
+.tamako-menu-hero {
+  display: grid;
+  grid-template-columns: 265px minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.tamako-menu-brand {
+  display: grid;
+  gap: 10px;
+}
+
+.tamako-menu-brand-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tamako-menu-wordmark {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tamako-menu-wordmark-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tamako-menu-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--tamako-sakura);
+  box-shadow: var(--tamako-shadow-soft);
+  flex-shrink: 0;
+}
+
+.tamako-menu-title {
+  font-family: var(--tamako-font-display);
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1.2;
+  color: var(--tamako-ink);
+}
+
+.tamako-menu-sub {
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--tamako-ink-muted);
+}
+
+.tamako-menu-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tamako-menu-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.tamako-menu-dots .dot-sakura {
+  background: var(--tamako-sakura);
+}
+
+.tamako-menu-dots .dot-apricot {
+  background: var(--tamako-apricot);
+}
+
+.tamako-menu-dots .dot-mint {
+  background: var(--tamako-mint);
+}
+
+.tamako-menu-dots .dot-sky {
+  background: var(--tamako-demachi-sky);
+}
+
+.tamako-menu-mascot {
+  flex-shrink: 0;
+  animation: tamako-dera-bob 3s ease-in-out infinite;
+}
+
+@keyframes tamako-dera-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(2deg);
+  }
+}
+
+.tamako-menu-tagline {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--tamako-ink-roast);
+  line-height: 1.6;
+}
+
+.tamako-menu-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tamako-menu-tile {
+  text-align: left;
+  padding: 15px 16px;
+  border-radius: 20px;
+  border: 2px solid transparent;
+  box-shadow: var(--tamako-shadow-soft);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition:
+    transform 0.18s var(--tamako-ease),
+    box-shadow 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.tamako-menu-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--tamako-shadow-card);
+}
+
+.tamako-menu-tile.tone-sakura {
+  background: var(--tamako-bg-blush);
+  border-color: var(--tamako-petal);
+  color: var(--tamako-ink);
+}
+
+.tamako-menu-tile.tone-sky {
+  background: #eaf7ff;
+  border-color: #93d0ee;
+  color: var(--tamako-sky-ink);
+}
+
+.tamako-menu-tile.tone-apricot {
+  background: #fff2e6;
+  border-color: #f6b992;
+  color: var(--tamako-apricot-ink);
+}
+
+.tamako-menu-tile.tone-mint {
+  background: #e8faf7;
+  border-color: #84ddd0;
+  color: var(--tamako-mint-ink);
+}
+
+.tamako-menu-tile-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tamako-menu-tile-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tamako-menu-tile-title {
+  font-family: var(--tamako-font-display);
+  font-size: 0.94rem;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.tamako-menu-tile-sub {
+  font-size: 0.72rem;
+  font-weight: 700;
+  opacity: 0.82;
+  margin-top: 2px;
+}
+
+/* Compact Tabbed Curated Resources Card */
+.tamako-menu-tabs-card {
+  background: var(--tamako-surface);
+  border: 1.5px solid var(--tamako-rule-petal);
+  border-radius: 24px;
+  box-shadow: var(--tamako-shadow-soft);
+  overflow: hidden;
+}
+
+.tamako-menu-tabs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 11px 16px;
+  background: var(--tamako-bg-custard);
+  border-bottom: 1.5px dotted var(--tamako-rule-stitch);
+}
+
+.tamako-menu-tabs-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--tamako-font-display);
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--tamako-ink);
+}
+
+.tamako-menu-tabs-title .tamako-floret {
+  color: var(--tamako-sakura);
+}
+
+.tamako-menu-tabs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tamako-menu-tab {
+  padding: 4px 12px;
+  border-radius: var(--tamako-radius-pill);
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--tamako-ink-roast);
+  font-family: var(--tamako-font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.tamako-menu-tab:hover {
+  background: rgba(255, 255, 255, 0.78);
+  color: var(--tamako-ink);
+}
+
+.tamako-menu-tab.is-active {
+  border-color: rgba(142, 76, 40, 0.22);
+  font-weight: 900;
+}
+
+.tamako-menu-tabs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--tamako-bg-sand);
+}
+
+.tamako-menu-resource-item {
+  background: var(--tamako-surface);
+  padding: 12px 16px;
+  text-decoration: none;
+  color: var(--tamako-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: background-color 0.16s ease;
+}
+
+.tamako-menu-resource-item:hover {
+  background: var(--tamako-bg-blush);
+}
+
+.tamako-menu-resource-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tamako-menu-resource-title {
+  font-family: var(--tamako-font-display);
+  font-size: 0.82rem;
+  font-weight: 900;
+  line-height: 1.3;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--tamako-ink);
+}
+
+.tamako-menu-resource-item:hover .tamako-menu-resource-title {
+  color: var(--tamako-link);
+}
+
+.tamako-menu-resource-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  color: var(--tamako-ink-muted);
+}
+
+.tamako-menu-resource-tag {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--tamako-bg-custard);
+  border: 1px solid var(--tamako-frame-gold);
+  font-size: 0.64rem;
+  font-weight: 800;
+  color: var(--tamako-ink-roast);
+}
+
+.tamako-menu-resource-desc {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--tamako-ink-muted);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Single-Line Keyboard & Gesture Hints */
+.tamako-menu-kbd-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--tamako-ink-muted);
+}
+
+.tamako-menu-kbd-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tamako-menu-kbd-item kbd {
+  padding: 1px 7px;
+  border-radius: 7px;
+  background: var(--tamako-surface);
+  border: 1.5px solid var(--tamako-frame-gold);
+  color: var(--tamako-ink);
+  font-size: 0.68rem;
+  font-weight: 900;
+  font-family: inherit;
+}
+
+/* Centered External Link Pills & Footer */
+.tamako-menu-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.tamako-menu-link-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--tamako-radius-pill);
+  border: 1.5px solid var(--tamako-rule-petal);
+  background: var(--tamako-surface);
+  color: var(--tamako-ink);
+  font-family: var(--tamako-font-display);
+  font-size: 0.76rem;
+  font-weight: 900;
+  text-decoration: none;
+  box-shadow: var(--tamako-shadow-soft);
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.16s var(--tamako-ease);
+}
+
+.tamako-menu-link-pill:hover {
+  background: var(--tamako-bg-blush);
+  border-color: var(--tamako-sakura);
+  transform: translateY(-1px);
+}
+
+.tamako-menu-link-pill.is-highlight {
+  background: var(--tamako-bg-custard);
+  border-color: var(--tamako-frame-gold);
+  color: var(--tamako-ink-roast);
+}
+
+.tamako-menu-link-pill.is-highlight:hover {
+  border-color: var(--tamako-frame-gold-hover);
+  color: var(--tamako-ink);
+}
+
+.tamako-menu-footer {
+  text-align: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--tamako-ink-muted);
+}
+
+@media (max-width: 768px) {
+  .tamako-menu-overlay {
+    align-items: flex-start;
+    padding: 64px 16px 28px;
+  }
+
+  .tamako-menu-hero {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .tamako-menu-tabs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tamako-menu-tabs-card {
+    border-radius: var(--tamako-radius-island-sm);
+  }
+}
+
+@media (max-width: 540px) {
+  .tamako-menu-tiles {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .tamako-menu-tile {
+    padding: 12px 14px;
+    border-radius: 16px;
   }
 }

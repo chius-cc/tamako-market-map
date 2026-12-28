@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CharacterFilterBar } from "./components/CharacterFilterBar";
 import { EpisodeTimelineBar } from "./components/EpisodeTimelineBar";
+import { MenuOverlay } from "./components/MenuOverlay";
 import { ScenePopover } from "./components/ScenePopover";
 import { TopHudBar } from "./components/TopHudBar";
 import {
@@ -81,6 +82,7 @@ export default function App() {
     initialUrl.eventId
   );
   const [castPopoverOpen, setCastPopoverOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const [viewportSize, setViewportSize] = useState({ width: 1280, height: 800 });
   const [mapTransform, setMapTransform] = useState<CameraTransform>({
@@ -368,6 +370,43 @@ export default function App() {
     });
   }, [triggerCamera]);
 
+  const handleSelectTamakoMochizou = useCallback(() => {
+    setCastPopoverOpen(false);
+    setSelectedEventId(null);
+    setExpandedStageId(null);
+    setActiveZone("all");
+    setCoStarMode(true);
+
+    const nextFilter: FilterState = {
+      ...DEFAULT_FILTER_STATE,
+      characterIds: ["tamako", "mochizou"],
+      charMatch: "and",
+    };
+    setFilter(nextFilter);
+    frameEventsOnMap(filterEvents(STORY_EVENTS, nextFilter), nextFilter);
+  }, [frameEventsOnMap]);
+
+  const handleOpenCastDirectory = useCallback(() => {
+    setSelectedEventId(null);
+    setCastPopoverOpen(true);
+  }, []);
+
+  // Global Escape handler: close menu -> cast popover -> scene popover
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (menuOpen) {
+        setMenuOpen(false);
+      } else if (castPopoverOpen) {
+        setCastPopoverOpen(false);
+      } else if (selectedEventId) {
+        setSelectedEventId(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen, castPopoverOpen, selectedEventId]);
+
   const handleExpandStage = useCallback(
     (stageId: string | null) => {
       setCastPopoverOpen(false);
@@ -475,16 +514,20 @@ export default function App() {
             onTransformChange={setMapTransform}
           />
 
-          <div className="tamako-hud-top-stack">
+          <div
+            className={`tamako-hud-top-stack ${menuOpen ? "is-menu-open" : ""}`}
+          >
             <TopHudBar
               activeZone={activeZone}
               query={filter.query}
               hasFilters={activeFiltersFlag}
               matchedCount={filteredEvents.length}
               totalCount={STORY_EVENTS.length}
+              menuOpen={menuOpen}
               onSelectZone={handleSelectZone}
               onChangeQuery={handleChangeQuery}
               onResetFilters={handleResetFilters}
+              onToggleMenu={() => setMenuOpen((prev) => !prev)}
             />
 
             <CharacterFilterBar
@@ -533,6 +576,15 @@ export default function App() {
             onFilterByEpisode={(epId) => {
               handleSelectEpisode(epId);
             }}
+          />
+
+          <MenuOverlay
+            open={menuOpen}
+            onClose={() => setMenuOpen(false)}
+            onSelectOverview={handleResetFilters}
+            onSelectLoveStory={() => handleSelectEpisode("movie")}
+            onSelectTamakoMochizou={handleSelectTamakoMochizou}
+            onOpenCastDirectory={handleOpenCastDirectory}
           />
         </main>
       </div>
