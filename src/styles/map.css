@@ -13,8 +13,26 @@
   background-color: var(--tamako-bg-washi);
 }
 
-.tamako-world-viewport:active {
+.tamako-world-viewport:active,
+.tamako-world-viewport.is-dragging {
   cursor: grabbing;
+}
+
+.tamako-awning-trim {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  z-index: 65;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    #dbfdf6 0 38px,
+    #f9eded 38px 76px,
+    #f3fbd7 76px 114px
+  );
+  border-bottom: 1.5px solid rgba(255, 123, 130, 0.42);
 }
 
 .tamako-world-plane {
@@ -25,13 +43,13 @@
   will-change: transform;
 }
 
-.tamako-world-art {
+.tamako-schematic-svg {
   display: block;
   width: 2400px;
   height: 1600px;
   pointer-events: none;
-  border-radius: 28px;
-  box-shadow: 0 10px 36px rgba(142, 76, 40, 0.14);
+  font-family: var(--tamako-font-display);
+  filter: drop-shadow(0 12px 34px rgba(142, 76, 40, 0.10));
 }
 
 .tamako-world-svg {
@@ -76,106 +94,203 @@
    ========================================================================== */
 .tamako-pin-layer {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
   pointer-events: none;
   z-index: 25;
+  will-change: transform;
 }
 
-/* Overview Stack Pin (>= 44x44px, compact to preserve artwork breathing room) */
-.tamako-pin-stack {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  pointer-events: auto;
+.tamako-pin-inner {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  min-width: 48px;
-  min-height: 48px;
+  transition: transform 0.16s var(--tamako-ease);
+}
+
+/* Official-Style Circular Stamp Pin (zero shop-label obstruction in overview!) */
+.tamako-pin-stack {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
-  z-index: 26;
-  transition: transform 0.16s var(--tamako-ease);
+  z-index: 28;
+  will-change: transform;
+  transition: opacity 0.18s ease;
 }
 
-.tamako-pin-stack:hover {
-  transform: translate(-50%, -54%) scale(1.09);
-  z-index: 44;
+.tamako-pin-stack:hover,
+.tamako-pin-stack:focus-visible {
+  z-index: 52;
 }
 
-.tamako-pin-stack-frame {
+.tamako-pin-stack:hover .tamako-pin-inner,
+.tamako-pin-stack:focus-visible .tamako-pin-inner {
+  transform: translateY(-3px) scale(1.12);
+}
+
+.tamako-stamp-medal {
   position: relative;
-  display: block;
-  width: 58px;
+  width: 40px;
   height: 40px;
+  border-radius: 50%;
   padding: 3px;
-  background: #ffffff;
-  border: 2px solid var(--tamako-frame-gold);
-  border-radius: 9px;
-  box-shadow: 0 5px 14px rgba(142, 76, 40, 0.22);
+  background: rgba(255, 253, 248, 0.96);
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(142, 76, 40, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.tamako-pin-stack.is-multi .tamako-pin-stack-frame::before {
-  content: '';
+.tamako-stamp-ring {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 1.8px dashed var(--tamako-sakura);
+  background: #fff3f6;
+  color: var(--tamako-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Hover Washi Photo Peek Tooltip above Stamp Pin */
+.tamako-stamp-peek {
   position: absolute;
-  inset: -4px -4px auto auto;
-  width: 56px;
-  height: 38px;
-  border-radius: 9px;
-  background: var(--tamako-bg-custard);
-  border: 1.5px solid var(--tamako-rule-craft);
-  transform: rotate(5deg);
-  z-index: -1;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%) translateY(6px) scale(0.95);
+  width: 168px;
+  padding: 5px 6px 7px;
+  border-radius: 13px;
+  background: rgba(255, 253, 248, 0.98);
+  border: 2px solid var(--tamako-frame-gold);
+  box-shadow: 0 10px 26px rgba(142, 76, 40, 0.22);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.16s ease,
+    transform 0.18s var(--tamako-ease),
+    visibility 0.16s ease;
 }
 
-.tamako-pin-stack-frame img {
+.tamako-pin-stack:hover .tamako-stamp-peek,
+.tamako-pin-stack:focus-visible .tamako-stamp-peek {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.tamako-pin-stack.is-peek-below .tamako-stamp-peek {
+  bottom: auto;
+  top: calc(100% + 8px);
+  transform: translateX(-50%) translateY(-6px) scale(0.95);
+}
+
+.tamako-pin-stack.is-peek-below:hover .tamako-stamp-peek,
+.tamako-pin-stack.is-peek-below:focus-visible .tamako-stamp-peek {
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.tamako-stamp-peek-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--tamako-frame-gold);
+  background: var(--tamako-bg-custard);
+}
+
+.tamako-stamp-peek-photo img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  border-radius: 5px;
+}
+
+.tamako-stamp-peek-title {
+  font-family: var(--tamako-font-display);
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: var(--tamako-ink);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.tamako-stamp-peek-sub {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--tamako-ink-muted);
+}
+
+/* Live Episode-Hover Illumination & Dimming Choreography */
+.tamako-pin-stack.is-ep-highlight,
+.tamako-pin-scene.is-ep-highlight {
+  z-index: 48;
+}
+
+.tamako-pin-stack.is-ep-highlight .tamako-pin-inner,
+.tamako-pin-scene.is-ep-highlight .tamako-pin-inner {
+  transform: translateY(-4px) scale(1.16);
+}
+
+.tamako-pin-stack.is-ep-highlight .tamako-stamp-medal,
+.tamako-pin-scene.is-ep-highlight .tamako-pin-polaroid {
+  box-shadow:
+    0 0 0 5px rgba(255, 123, 130, 0.36),
+    0 8px 22px rgba(153, 51, 56, 0.32);
+}
+
+.tamako-pin-stack.is-ep-dim,
+.tamako-pin-scene.is-ep-dim {
+  opacity: 0.28;
 }
 
 .tamako-pin-count {
   position: absolute;
-  top: -7px;
-  right: -7px;
-  min-width: 21px;
-  height: 20px;
-  padding: 0 5px;
+  top: -5px;
+  right: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
   border-radius: 9999px;
   border: 1.5px solid #ffffff;
   background: var(--tamako-ink);
   color: #ffffff;
   font-family: var(--tamako-font-display);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 900;
-  line-height: 17px;
+  line-height: 16px;
   text-align: center;
   box-shadow: 0 2px 6px rgba(142, 76, 40, 0.24);
 }
 
-.tamako-pin-nameplate {
-  max-width: 112px;
-  padding: 1px 7px;
-  border-radius: 9999px;
-  background: rgba(255, 253, 246, 0.94);
-  border: 1px solid var(--tamako-frame-gold);
-  color: var(--tamako-ink);
-  font-family: var(--tamako-font-display);
-  font-size: 0.65rem;
-  font-weight: 900;
-  line-height: 1.35;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  box-shadow: 0 2px 6px rgba(142, 76, 40, 0.14);
+/* Tone Ring Accents on Official Stamp Medals & Unfolded Polaroids */
+.tamako-tone-sakura .tamako-stamp-ring {
+  border-color: var(--tamako-sakura);
+  background: #fff1f4;
+  color: var(--tamako-link);
 }
-
-/* Tone Ring Accents on Stack & Unfolded Pins */
-.tamako-tone-sakura .tamako-pin-stack-frame,
 .tamako-tone-sakura .tamako-pin-polaroid {
   border-color: var(--tamako-sakura);
 }
@@ -185,7 +300,11 @@
   color: #ffffff;
 }
 
-.tamako-tone-mint .tamako-pin-stack-frame,
+.tamako-tone-mint .tamako-stamp-ring {
+  border-color: var(--tamako-mint);
+  background: #e9fbf8;
+  color: var(--tamako-mint-ink);
+}
 .tamako-tone-mint .tamako-pin-polaroid {
   border-color: var(--tamako-mint);
 }
@@ -195,7 +314,11 @@
   color: #ffffff;
 }
 
-.tamako-tone-sky .tamako-pin-stack-frame,
+.tamako-tone-sky .tamako-stamp-ring {
+  border-color: var(--tamako-demachi-sky);
+  background: #e6f6ff;
+  color: var(--tamako-demachi-navy);
+}
 .tamako-tone-sky .tamako-pin-polaroid {
   border-color: var(--tamako-demachi-sky);
 }
@@ -205,7 +328,11 @@
   color: #ffffff;
 }
 
-.tamako-tone-apricot .tamako-pin-stack-frame,
+.tamako-tone-apricot .tamako-stamp-ring {
+  border-color: var(--tamako-apricot);
+  background: #fff3e8;
+  color: var(--tamako-reply-warm);
+}
 .tamako-tone-apricot .tamako-pin-polaroid {
   border-color: var(--tamako-apricot);
 }
@@ -215,7 +342,11 @@
   color: #ffffff;
 }
 
-.tamako-tone-leaf .tamako-pin-stack-frame,
+.tamako-tone-leaf .tamako-stamp-ring {
+  border-color: var(--tamako-leaf);
+  background: #f0fae3;
+  color: var(--tamako-leaf-ink);
+}
 .tamako-tone-leaf .tamako-pin-polaroid {
   border-color: var(--tamako-leaf);
 }
@@ -225,7 +356,11 @@
   color: #ffffff;
 }
 
-.tamako-tone-navy .tamako-pin-stack-frame,
+.tamako-tone-navy .tamako-stamp-ring {
+  border-color: var(--tamako-demachi-navy);
+  background: #eaf1fb;
+  color: var(--tamako-demachi-navy);
+}
 .tamako-tone-navy .tamako-pin-polaroid {
   border-color: var(--tamako-demachi-navy);
 }
@@ -238,12 +373,12 @@
 /* Unfolded Individual Polaroid Scene Pin */
 .tamako-pin-scene {
   position: absolute;
-  transform: translate(-50%, -50%);
+  top: 0;
+  left: 0;
   pointer-events: auto;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
   min-width: 48px;
   min-height: 48px;
   padding: 0;
@@ -251,13 +386,22 @@
   background: transparent;
   cursor: pointer;
   z-index: 32;
+  will-change: transform;
+}
+
+.tamako-pin-scene .tamako-pin-inner {
+  gap: 3px;
   transition: transform 0.18s var(--tamako-ease);
 }
 
 .tamako-pin-scene:hover,
 .tamako-pin-scene.is-selected {
-  transform: translate(-50%, -56%) scale(1.08);
   z-index: 46;
+}
+
+.tamako-pin-scene:hover .tamako-pin-inner,
+.tamako-pin-scene.is-selected .tamako-pin-inner {
+  transform: translateY(-4px) scale(1.08);
 }
 
 .tamako-pin-polaroid {
@@ -348,9 +492,9 @@
    ========================================================================== */
 .tamako-hud-top-stack {
   position: absolute;
-  top: 10px;
-  left: 12px;
-  right: 12px;
+  top: 13px;
+  left: 14px;
+  right: 14px;
   z-index: 60;
   display: flex;
   flex-direction: column;
@@ -480,21 +624,35 @@
   align-items: center;
   gap: 7px;
   min-height: 36px;
-  padding: 3px 10px 3px 5px;
+  padding: 3px 10px 3px 6px;
   border-radius: var(--tamako-radius-pill);
   background: var(--tamako-header-glass);
-  backdrop-filter: blur(8px);
+  backdrop-filter: blur(10px);
   border: 1.5px solid var(--tamako-sakura);
   box-shadow: var(--tamako-shadow-soft);
   flex-shrink: 0;
 }
 
-.tamako-brand-pill img {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 1.5px solid var(--tamako-sakura);
+.tamako-brand-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tamako-brand-bunny {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.18s var(--tamako-ease);
+}
+
+.tamako-brand-home:hover .tamako-brand-bunny {
+  transform: translateY(-1px) rotate(-6deg);
 }
 
 .tamako-brand-title {
@@ -528,6 +686,18 @@
   font-weight: 900;
   cursor: pointer;
   white-space: nowrap;
+}
+
+.tamako-zone-pills,
+.tamako-char-strip,
+.tamako-timeline-pills {
+  scrollbar-width: none;
+}
+
+.tamako-zone-pills::-webkit-scrollbar,
+.tamako-char-strip::-webkit-scrollbar,
+.tamako-timeline-pills::-webkit-scrollbar {
+  display: none;
 }
 
 .tamako-zone-pills {
@@ -687,49 +857,107 @@
   color: #ffffff;
 }
 
+/* Compact Jewel-Like Circular Medallion Dock (expands name smoothly on hover/select) */
 .tamako-avatar-pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  min-height: 32px;
-  padding: 2px 7px 2px 2px;
+  gap: 0;
+  min-height: 34px;
+  padding: 1px;
   border-radius: var(--tamako-radius-pill);
   border: 1.5px solid transparent;
-  background: var(--tamako-bg-washi);
+  background: transparent;
   color: var(--tamako-ink);
   font-family: var(--tamako-font-display);
-  font-size: 0.7rem;
-  font-weight: 800;
+  font-size: 0.72rem;
+  font-weight: 900;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: all 0.15s var(--tamako-ease);
+  transition:
+    background-color 0.18s var(--tamako-ease),
+    border-color 0.18s var(--tamako-ease),
+    padding 0.18s var(--tamako-ease),
+    transform 0.16s var(--tamako-ease);
 }
 
-.tamako-avatar-pill:hover {
+.tamako-avatar-pill-name {
+  display: inline-block;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  padding: 0;
+  transition:
+    max-width 0.22s var(--tamako-ease),
+    opacity 0.18s ease,
+    padding 0.18s var(--tamako-ease);
+}
+
+.tamako-avatar-pill:hover,
+.tamako-avatar-pill:focus-visible {
   background: var(--tamako-bg-blush);
   border-color: var(--tamako-petal);
+  padding-right: 9px;
+  transform: translateY(-1px);
+}
+
+.tamako-avatar-pill:hover .tamako-avatar-pill-name,
+.tamako-avatar-pill:focus-visible .tamako-avatar-pill-name,
+.tamako-avatar-pill.is-selected .tamako-avatar-pill-name {
+  max-width: 120px;
+  opacity: 1;
+  padding-left: 5px;
 }
 
 .tamako-avatar-pill[aria-pressed='true'] {
   background: var(--tamako-ink);
   border-color: var(--tamako-ink);
   color: #ffffff;
-  box-shadow: 0 3px 10px rgba(153, 51, 56, 0.25);
+  padding-right: 10px;
+  box-shadow: 0 3px 10px rgba(153, 51, 56, 0.26);
 }
 
 .tamako-avatar-pill.is-empty {
-  opacity: 0.44;
+  opacity: 0.42;
 }
 
 .tamako-avatar-pill img {
-  width: 28px;
-  height: 28px;
+  width: 31px;
+  height: 31px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid;
   flex-shrink: 0;
   background: #ffffff;
+  box-shadow: 0 2px 5px rgba(142, 76, 40, 0.12);
+}
+
+.tamako-dera-whisper {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: min(560px, calc(100vw - 28px));
+  padding: 4px 12px 4px 8px;
+  border-radius: var(--tamako-radius-pill);
+  background: rgba(255, 253, 246, 0.96);
+  border: 1.5px dashed var(--tamako-sakura);
+  box-shadow: var(--tamako-shadow-soft);
+  color: var(--tamako-ink-roast);
+  font-size: 0.73rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.tamako-dera-whisper strong {
+  color: var(--tamako-ink);
+  font-weight: 900;
+}
+
+.tamako-dera-whisper span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tamako-costar-status {
@@ -1097,6 +1325,7 @@
   border: 2.5px solid var(--tamako-sakura);
   border-radius: 22px;
   box-shadow: var(--tamako-shadow-card);
+  will-change: transform;
 }
 
 .tamako-popover-arrow {
@@ -1224,7 +1453,19 @@
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--tamako-ink-roast);
-  line-height: 1.55;
+  line-height: 1.58;
+}
+
+.tamako-popover-staffnote {
+  margin: 0;
+  padding: 6px 9px;
+  border-radius: 10px;
+  background: var(--tamako-bg-blush);
+  border-left: 3px solid var(--tamako-sakura);
+  color: var(--tamako-ink);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.45;
 }
 
 .tamako-popover-chars {
@@ -1369,7 +1610,19 @@
     flex-shrink: 0;
   }
 
-  .tamako-zone-pills {
+  .tamako-zone-pills,
+.tamako-char-strip,
+.tamako-timeline-pills {
+  scrollbar-width: none;
+}
+
+.tamako-zone-pills::-webkit-scrollbar,
+.tamako-char-strip::-webkit-scrollbar,
+.tamako-timeline-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.tamako-zone-pills {
     display: none;
   }
 
@@ -1406,29 +1659,26 @@
 }
 
 @media (max-width: 540px) {
-  .tamako-pin-stack-frame {
-    width: 44px;
-    height: 31px;
+  .tamako-stamp-medal {
+    width: 29px;
+    height: 29px;
     padding: 2px;
-    border-radius: 7px;
   }
 
-  .tamako-pin-stack.is-multi .tamako-pin-stack-frame::before {
-    width: 42px;
-    height: 29px;
+  .tamako-stamp-ring svg {
+    width: 14px;
+    height: 14px;
   }
 
   .tamako-pin-count {
     min-width: 17px;
     height: 16px;
     font-size: 0.58rem;
-    line-height: 14px;
+    line-height: 13px;
   }
 
-  .tamako-pin-nameplate {
-    max-width: 78px;
-    font-size: 0.56rem;
-    padding: 1px 5px;
+  .tamako-stamp-peek {
+    display: none;
   }
 }
 
@@ -1444,10 +1694,10 @@
   .tamako-brand-pill {
     gap: 4px;
     min-height: 30px;
-    padding: 2px 7px 2px 3px;
+    padding: 2px 7px 2px 4px;
   }
 
-  .tamako-brand-pill img {
+  .tamako-brand-bunny svg {
     width: 22px;
     height: 22px;
   }

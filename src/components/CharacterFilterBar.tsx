@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CHARACTER_MAP, CHARACTERS } from "../data/characters";
 import { useI18n } from "../i18n";
 import type { CharacterCircle } from "../types/tamako";
+import { DeraBirdIcon } from "./Icons";
 
 const CORE_CHARACTER_IDS = [
   "tamako",
@@ -45,6 +46,9 @@ export function CharacterFilterBar({
 }) {
   const { ui, tChar } = useI18n();
   const [hoveredCharId, setHoveredCharId] = useState<string | null>(null);
+  const [stripHoveredCharId, setStripHoveredCharId] = useState<string | null>(
+    null
+  );
 
   useEffect(() => {
     if (!popoverOpen) return;
@@ -74,6 +78,14 @@ export function CharacterFilterBar({
     .filter(Boolean)
     .map((c) => tChar(c).name);
 
+  const activeWhisperChar =
+    (stripHoveredCharId && CHARACTER_MAP[stripHoveredCharId]) ||
+    (selectedIds.length === 1 && CHARACTER_MAP[selectedIds[0]]) ||
+    null;
+  const activeWhisperText = activeWhisperChar
+    ? tChar(activeWhisperChar)
+    : null;
+
   return (
     <div className="tamako-char-dock" aria-label={ui.charBarAria}>
       <div className="tamako-char-strip tamako-scrollbox">
@@ -99,10 +111,20 @@ export function CharacterFilterBar({
             <button
               key={cid}
               type="button"
-              className={`tamako-avatar-pill${count === 0 ? " is-empty" : ""}`}
+              className={`tamako-avatar-pill${
+                pressed ? " is-selected" : ""
+              }${count === 0 ? " is-empty" : ""}`}
               aria-pressed={pressed}
               aria-label={`${chText.name} (${ui.charCountUnit(count)})`}
               title={`${chText.name} · ${ui.charCountUnit(count)}`}
+              onMouseEnter={() => setStripHoveredCharId(cid)}
+              onMouseLeave={() =>
+                setStripHoveredCharId((cur) => (cur === cid ? null : cur))
+              }
+              onFocus={() => setStripHoveredCharId(cid)}
+              onBlur={() =>
+                setStripHoveredCharId((cur) => (cur === cid ? null : cur))
+              }
               onClick={() => {
                 onSelectCharacter(cid);
                 if (!coStarMode && popoverOpen) onTogglePopover(false);
@@ -111,9 +133,9 @@ export function CharacterFilterBar({
               <img
                 src={ch.avatarUrl}
                 alt=""
-                width={30}
-                height={30}
-                style={{ borderColor: ch.badgeBorder }}
+                width={32}
+                height={32}
+                style={{ borderColor: pressed ? "#FFFFFF" : ch.badgeBorder }}
               />
               <span className="tamako-avatar-pill-name">{chText.name}</span>
             </button>
@@ -144,11 +166,28 @@ export function CharacterFilterBar({
         </button>
       </div>
 
-      {/* Contextual Co-star Helper Pill when Co-star mode is active */}
-      {coStarMode && (
+      {/* Contextual Co-star Helper Pill (with Red Paper-Cup String Phone motif!) */}
+      {coStarMode ? (
         <div className="tamako-costar-status" role="status">
+          <span aria-hidden="true">🧶</span>{" "}
           {ui.charCoStarActiveHint(selectedNames)}
         </div>
+      ) : (
+        activeWhisperText &&
+        !popoverOpen && (
+          <div
+            className="tamako-dera-whisper"
+            role="status"
+            aria-live="polite"
+          >
+            <DeraBirdIcon size={20} />
+            <span>
+              <strong>{activeWhisperText.name}</strong>
+              {" · "}
+              {activeWhisperText.deraComment}
+            </span>
+          </div>
+        )
       )}
 
       {/* Non-modal Floating All-22 Cast Popover (no full-screen backdrop blur!) */}

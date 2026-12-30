@@ -63,16 +63,41 @@ export function TopHudBar({
 
   return (
     <header className="tamako-top-hud">
-      {/* Left Floating Capsule Cluster: Brand + Scene Counter + Zone Quick-Jumps */}
+      {/* Left Floating Capsule Cluster: Handcrafted Brand + Scene Counter + Zone Quick-Jumps */}
       <div className="tamako-hud-left">
         <div className="tamako-brand-pill">
-          <img
-            src="/images/avatars/tamako.webp"
-            alt=""
-            width={28}
-            height={28}
-          />
-          <h1 className="tamako-brand-title">{ui.brandTitle}</h1>
+          <button
+            type="button"
+            className="tamako-brand-home"
+            onClick={onResetFilters}
+            title={ui.fitAllAria}
+          >
+            <span className="tamako-brand-bunny" aria-hidden="true">
+              <svg viewBox="0 0 32 32" width="26" height="26">
+                <path
+                  d="M10.5 11C8.8 5.2 11.8 3 13.6 8.8M21.5 11C23.2 5.2 20.2 3 18.4 8.8"
+                  fill="#FFE2E6"
+                  stroke="#FF7B82"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                />
+                <ellipse
+                  cx="16"
+                  cy="19.5"
+                  rx="10.5"
+                  ry="8.5"
+                  fill="#FFFFFF"
+                  stroke="#FF7B82"
+                  strokeWidth="2.2"
+                />
+                <circle cx="12.2" cy="18.8" r="1.4" fill="#993338" />
+                <circle cx="19.8" cy="18.8" r="1.4" fill="#993338" />
+                <circle cx="9.6" cy="21" r="1.8" fill="#FFB1B5" opacity="0.8" />
+                <circle cx="22.4" cy="21" r="1.8" fill="#FFB1B5" opacity="0.8" />
+              </svg>
+            </span>
+            <h1 className="tamako-brand-title">{ui.brandTitle}</h1>
+          </button>
           <span className="tamako-count-tag">
             {ui.scenesBadge(matchedCount, totalCount)}
           </span>

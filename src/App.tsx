@@ -8,7 +8,6 @@ import {
   resolveEventWorldCoord,
   WorldMapCanvas,
   type CameraTarget,
-  type CameraTransform,
 } from "./components/WorldMapCanvas";
 import { STORY_EVENT_MAP, STORY_EVENTS } from "./data/events";
 import {
@@ -27,6 +26,7 @@ import {
   localizeLocation,
 } from "./i18n";
 import { UI_MESSAGES } from "./i18n/ui";
+import { createCameraStore } from "./lib/cameraStore";
 import {
   computeUnfoldedPinPositions,
   countByCharacter,
@@ -83,13 +83,13 @@ export default function App() {
   );
   const [castPopoverOpen, setCastPopoverOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [previewEpisodeId, setPreviewEpisodeId] = useState<string | null>(null);
 
   const [viewportSize, setViewportSize] = useState({ width: 1280, height: 800 });
-  const [mapTransform, setMapTransform] = useState<CameraTransform>({
-    scale: 0.48,
-    x: 40,
-    y: 90,
-  });
+  const cameraStore = useMemo(
+    () => createCameraStore({ scale: 0.48, x: 40, y: 90 }),
+    []
+  );
 
   const camNonceRef = useRef(0);
   const [cameraTarget, setCameraTarget] = useState<CameraTarget | null>(() =>
@@ -464,13 +464,13 @@ export default function App() {
       const coord = resolveEventWorldCoord(
         filteredEvents,
         targetEvent.id,
-        mapTransform.scale
+        cameraStore.get().scale
       );
       if (coord) {
         panToSceneForPopover(coord);
       }
     },
-    [filteredEvents, selectedEventId, mapTransform.scale, panToSceneForPopover]
+    [filteredEvents, selectedEventId, cameraStore, panToSceneForPopover]
   );
 
   const selectedEvent = selectedEventId
@@ -482,10 +482,10 @@ export default function App() {
         ? resolveEventWorldCoord(
             filteredEvents,
             selectedEventId,
-            mapTransform.scale
+            cameraStore.get().scale
           )
         : null,
-    [filteredEvents, selectedEventId, mapTransform.scale]
+    [filteredEvents, selectedEventId, cameraStore]
   );
   const activeIdx = selectedEventId
     ? filteredEvents.findIndex((e) => e.id === selectedEventId)
@@ -494,6 +494,7 @@ export default function App() {
   return (
     <I18nContext.Provider value={i18nValue}>
       <div className="tamako-world-shell">
+        <div className="tamako-awning-trim" aria-hidden="true" />
         <main className="tamako-world-stage">
           <WorldMapCanvas
             events={filteredEvents}
@@ -501,7 +502,9 @@ export default function App() {
             hasFilters={activeFiltersFlag}
             expandedStageId={expandedStageId}
             selectedEventId={selectedEventId}
+            previewEpisodeId={previewEpisodeId}
             cameraTarget={cameraTarget}
+            cameraStore={cameraStore}
             onExpandStage={handleExpandStage}
             onSelectEvent={handleSelectEvent}
             onClearSelection={() => {
@@ -511,7 +514,6 @@ export default function App() {
             }}
             onResetFilters={handleResetFilters}
             onViewportMetrics={setViewportSize}
-            onTransformChange={setMapTransform}
           />
 
           <div
@@ -548,6 +550,7 @@ export default function App() {
             activeSceneIndex={activeIdx}
             totalFilteredScenes={filteredEvents.length}
             onSelectEpisode={handleSelectEpisode}
+            onHoverEpisode={setPreviewEpisodeId}
             onPrevScene={() => stepTour(-1)}
             onNextScene={() => stepTour(1)}
           />
@@ -555,7 +558,7 @@ export default function App() {
           <ScenePopover
             event={selectedEvent}
             anchorWorldCoord={selectedEventWorldCoord}
-            transform={mapTransform}
+            cameraStore={cameraStore}
             viewportSize={viewportSize}
             canPrev={filteredEvents.length > 1}
             canNext={filteredEvents.length > 1}

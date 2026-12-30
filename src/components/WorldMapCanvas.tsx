@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { CHARACTER_MAP } from "../data/characters";
 import { EPISODE_MAP } from "../data/episodes";
 import {
@@ -8,15 +8,17 @@ import {
   WORLD_WIDTH,
 } from "../data/locations";
 import { useI18n } from "../i18n";
+import {
+  quantizeSpreadTier,
+  type CameraStore,
+  type CameraTransform,
+} from "../lib/cameraStore";
 import { computeUnfoldedPinPositions, getStageEvents } from "../lib/filter";
-import type { StoryEvent, WorldZone } from "../types/tamako";
+import type { StoryEvent } from "../types/tamako";
 import { SceneIcon } from "./Icons";
+import { TamakoSchematicMap } from "./TamakoSchematicMap";
 
-export interface CameraTransform {
-  scale: number;
-  x: number;
-  y: number;
-}
+export type { CameraTransform } from "../lib/cameraStore";
 
 export interface CameraTarget {
   /** Key/nonce bumped whenever caller wants a camera animation */
@@ -36,6 +38,12 @@ interface UnfoldedItem {
   y: number;
   anchorX: number;
   anchorY: number;
+}
+
+interface VelocitySample {
+  x: number;
+  y: number;
+  t: number;
 }
 
 function getSafePadding(vw: number, vh: number) {
@@ -63,44 +71,60 @@ export function WorldMapCanvas({
   hasFilters,
   expandedStageId,
   selectedEventId,
+  previewEpisodeId,
   cameraTarget,
+  cameraStore,
   onExpandStage,
   onSelectEvent,
   onClearSelection,
   onResetFilters,
   onViewportMetrics,
-  onTransformChange,
 }: {
   events: StoryEvent[];
   totalEventsCount: number;
   hasFilters: boolean;
   expandedStageId: string | null;
   selectedEventId: string | null;
+  previewEpisodeId?: string | null;
   cameraTarget: CameraTarget | null;
+  cameraStore: CameraStore;
   onExpandStage: (stageId: string | null) => void;
   onSelectEvent: (eventId: string, pinWorldCoord: { x: number; y: number }) => void;
   onClearSelection: () => void;
   onResetFilters: () => void;
   onViewportMetrics?: (m: { width: number; height: number }) => void;
-  onTransformChange?: (t: CameraTransform) => void;
 }) {
   const { ui, tLoc, tEvent, tEp, tChar } = useI18n();
   const viewportRef = useRef<HTMLDivElement | null>(null);
-  const [vpSize, setVpSize] = useState({ width: 1280, height: 800 });
-  const [transform, setTransform] = useState<CameraTransform>({
-    scale: 0.48,
-    x: 40,
-    y: 90,
-  });
+  const planeRef = useRef<HTMLDivElement | null>(null);
+  const pinLayerRef = useRef<HTMLDivElement | null>(null);
 
-  const transformRef = useRef(transform);
-  transformRef.current = transform;
+  const vpSizeRef = useRef({ width: 1280, height: 800 });
+  const transformRef = useRef<CameraTransform>(cameraStore.get());
+  const lastDomScaleRef = useRef<number>(-1);
+  const pinNodesRef = useRef<
+    Map<string, { el: HTMLButtonElement; wx: number; wy: number }>
+  >(new Map());
+
+  // Discrete LOD states only — never re-render during pan or continuous zoom
+  const [autoUnfoldZoom, setAutoUnfoldZoom] = useState(
+    () => cameraStore.get().scale >= 1.24
+  );
+  const [spreadTier, setSpreadTier] = useState(() =>
+    quantizeSpreadTier(cameraStore.get().scale)
+  );
 
   const animRef = useRef<number | null>(null);
   const didInitialFitRef = useRef(false);
+  const initialCameraTargetRef = useRef(cameraTarget);
+
+  // Active pointer tracking for 1-finger pan, inertia coasting & 2-finger pinch
+  const pointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const velocitySamplesRef = useRef<VelocitySample[]>([]);
   const dragRef = useRef<{
     active: boolean;
     moved: boolean;
+    wasPinch: boolean;
     startX: number;
     startY: number;
     originX: number;
@@ -108,16 +132,24 @@ export function WorldMapCanvas({
   }>({
     active: false,
     moved: false,
+    wasPinch: false,
     startX: 0,
     startY: 0,
     originX: 0,
     originY: 0,
   });
 
-  // Notify parent when transform or viewport size changes so anchored ScenePopover stays exact
-  useEffect(() => {
-    onTransformChange?.(transform);
-  }, [transform, onTransformChange]);
+  const pinchRef = useRef<{
+    startDist: number;
+    startScale: number;
+    worldMidX: number;
+    worldMidY: number;
+  }>({
+    startDist: 1,
+    startScale: 1,
+    worldMidX: 0,
+    worldMidY: 0,
+  });
 
   const stopAnimation = useCallback(() => {
     if (animRef.current !== null) {
@@ -126,10 +158,15 @@ export function WorldMapCanvas({
     }
   }, []);
 
+  const getMinScale = useCallback((vw: number, vh: number) => {
+    return Math.max(0.24, Math.min(vw / 2650, vh / 1780));
+  }, []);
+
+  // Subpixel floating-point clamp (no Math.round pixel-snapping!)
   const clampTransform = useCallback(
     (next: CameraTransform, vw: number, vh: number): CameraTransform => {
-      const minScale = Math.max(0.24, Math.min(vw / 2650, vh / 1780));
-      const scale = Math.min(1.85, Math.max(minScale, next.scale));
+      const minScale = getMinScale(vw, vh);
+      const scale = Math.min(2.1, Math.max(minScale, next.scale));
       const mapW = WORLD_WIDTH * scale;
       const mapH = WORLD_HEIGHT * scale;
       const margin = 110;
@@ -139,9 +176,50 @@ export function WorldMapCanvas({
       const maxY = Math.max(margin, (vh - mapH) / 2 + mapH * 0.25);
       return {
         scale,
-        x: Math.round(Math.max(minX, Math.min(maxX, next.x))),
-        y: Math.round(Math.max(minY, Math.min(maxY, next.y))),
+        x: Math.max(minX, Math.min(maxX, next.x)),
+        y: Math.max(minY, Math.min(maxY, next.y)),
       };
+    },
+    [getMinScale]
+  );
+
+  // Direct 120fps GPU DOM mutation — zero React re-renders during drag/inertia/zoom
+  const applyCamera = useCallback(
+    (next: CameraTransform, forcePinSync = false) => {
+      transformRef.current = next;
+      if (planeRef.current) {
+        planeRef.current.style.transform = `translate3d(${next.x.toFixed(2)}px, ${next.y.toFixed(2)}px, 0) scale(${next.scale.toFixed(5)})`;
+      }
+      if (pinLayerRef.current) {
+        pinLayerRef.current.style.transform = `translate3d(${next.x.toFixed(2)}px, ${next.y.toFixed(2)}px, 0)`;
+      }
+      if (
+        forcePinSync ||
+        Math.abs(next.scale - lastDomScaleRef.current) > 1e-5
+      ) {
+        lastDomScaleRef.current = next.scale;
+        for (const entry of pinNodesRef.current.values()) {
+          entry.el.style.transform = `translate3d(${(entry.wx * next.scale).toFixed(2)}px, ${(entry.wy * next.scale).toFixed(2)}px, 0) translate(-50%, -50%)`;
+        }
+      }
+      cameraStore.set(next);
+      setAutoUnfoldZoom((prev) =>
+        prev ? next.scale > 1.16 : next.scale >= 1.24
+      );
+      setSpreadTier((prev) => quantizeSpreadTier(next.scale, prev));
+    },
+    [cameraStore]
+  );
+
+  const registerPinNode = useCallback(
+    (key: string, wx: number, wy: number, el: HTMLButtonElement | null) => {
+      if (!el) {
+        pinNodesRef.current.delete(key);
+        return;
+      }
+      pinNodesRef.current.set(key, { el, wx, wy });
+      const s = transformRef.current.scale;
+      el.style.transform = `translate3d(${(wx * s).toFixed(2)}px, ${(wy * s).toFixed(2)}px, 0) translate(-50%, -50%)`;
     },
     []
   );
@@ -151,7 +229,12 @@ export function WorldMapCanvas({
       box: { x: number; y: number; w: number; h: number },
       vw: number,
       vh: number,
-      opts?: { minScale?: number; maxScale?: number; biasX?: number; biasY?: number }
+      opts?: {
+        minScale?: number;
+        maxScale?: number;
+        biasX?: number;
+        biasY?: number;
+      }
     ): CameraTransform => {
       const pad = getSafePadding(vw, vh);
       const availW = Math.max(200, vw - pad.left - pad.right);
@@ -162,7 +245,7 @@ export function WorldMapCanvas({
         targetScale = Math.max(targetScale, opts.minScale);
       }
       const hardMax = opts?.maxScale ?? 1.45;
-      const hardMin = Math.max(0.24, Math.min(vw / 2650, vh / 1780));
+      const hardMin = getMinScale(vw, vh);
       targetScale = Math.min(hardMax, Math.max(hardMin, targetScale));
 
       const cx = box.x + box.w / 2;
@@ -180,26 +263,26 @@ export function WorldMapCanvas({
         vh
       );
     },
-    [clampTransform]
+    [clampTransform, getMinScale]
   );
 
   const animateTo = useCallback(
-    (dest: CameraTransform) => {
+    (dest: CameraTransform, duration = 420) => {
       stopAnimation();
       if (prefersReducedMotion()) {
-        setTransform(dest);
+        applyCamera(dest);
         return;
       }
-      const start = transformRef.current;
+      const start = { ...transformRef.current };
       const startTime = performance.now();
-      const duration = 420;
       const step = (now: number) => {
         const t = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
-        setTransform({
+        // Smooth quintic ease-out for gentle deceleration without abrupt stop
+        const eased = 1 - Math.pow(1 - t, 4);
+        applyCamera({
           scale: start.scale + (dest.scale - start.scale) * eased,
-          x: Math.round(start.x + (dest.x - start.x) * eased),
-          y: Math.round(start.y + (dest.y - start.y) * eased),
+          x: start.x + (dest.x - start.x) * eased,
+          y: start.y + (dest.y - start.y) * eased,
         });
         if (t < 1) {
           animRef.current = requestAnimationFrame(step);
@@ -209,8 +292,57 @@ export function WorldMapCanvas({
       };
       animRef.current = requestAnimationFrame(step);
     },
-    [stopAnimation]
+    [applyCamera, stopAnimation]
   );
+
+  const startInertia = useCallback(
+    (initialVx: number, initialVy: number) => {
+      stopAnimation();
+      if (prefersReducedMotion()) return;
+      let vx = initialVx;
+      let vy = initialVy;
+      let prevTime = performance.now();
+
+      const step = (now: number) => {
+        const dt = Math.min(48, Math.max(1, now - prevTime));
+        prevTime = now;
+
+        const cur = transformRef.current;
+        const { width: vw, height: vh } = vpSizeRef.current;
+        const rawX = cur.x + vx * dt;
+        const rawY = cur.y + vy * dt;
+        const clamped = clampTransform(
+          { scale: cur.scale, x: rawX, y: rawY },
+          vw,
+          vh
+        );
+
+        // Zero velocity on an axis if clamped at the map border
+        if (Math.abs(clamped.x - rawX) > 0.5) vx = 0;
+        if (Math.abs(clamped.y - rawY) > 0.5) vy = 0;
+
+        applyCamera(clamped);
+
+        const decay = Math.pow(0.925, dt / 16.667);
+        vx *= decay;
+        vy *= decay;
+
+        if (Math.hypot(vx, vy) > 0.022) {
+          animRef.current = requestAnimationFrame(step);
+        } else {
+          animRef.current = null;
+        }
+      };
+
+      animRef.current = requestAnimationFrame(step);
+    },
+    [applyCamera, clampTransform, stopAnimation]
+  );
+
+  // Ensure initial DOM transform is synced before paint
+  useLayoutEffect(() => {
+    applyCamera(transformRef.current, true);
+  }, [applyCamera]);
 
   // Measure viewport & perform initial world fit once
   useEffect(() => {
@@ -224,18 +356,37 @@ export function WorldMapCanvas({
         width: Math.round(rect.width),
         height: Math.round(rect.height),
       };
-      setVpSize(nextSize);
+      vpSizeRef.current = nextSize;
       onViewportMetrics?.(nextSize);
 
       if (!didInitialFitRef.current) {
         didInitialFitRef.current = true;
-        const initialT = computeBoxTransform(
-          { x: 0, y: 0, w: WORLD_WIDTH, h: WORLD_HEIGHT },
-          nextSize.width,
-          nextSize.height,
-          { maxScale: 0.95 }
+        const initTarget = initialCameraTargetRef.current;
+        const isPortraitMobile =
+          nextSize.width < 640 && nextSize.height > nextSize.width;
+        const defaultBox = isPortraitMobile
+          ? { x: 480, y: 55, w: 1860, h: 1490 }
+          : { x: 0, y: 0, w: WORLD_WIDTH, h: WORLD_HEIGHT };
+        const initialT = initTarget
+          ? computeBoxTransform(
+              initTarget.box,
+              nextSize.width,
+              nextSize.height,
+              {
+                minScale: initTarget.minScale,
+                maxScale: initTarget.maxScale,
+                biasX: initTarget.biasX,
+                biasY: initTarget.biasY,
+              }
+            )
+          : computeBoxTransform(defaultBox, nextSize.width, nextSize.height, {
+              maxScale: 0.95,
+            });
+        applyCamera(initialT, true);
+      } else {
+        applyCamera(
+          clampTransform(transformRef.current, nextSize.width, nextSize.height)
         );
-        setTransform(initialT);
       }
     };
 
@@ -247,61 +398,80 @@ export function WorldMapCanvas({
       ro.disconnect();
       stopAnimation();
     };
-  }, [computeBoxTransform, onViewportMetrics, stopAnimation]);
+  }, [
+    applyCamera,
+    clampTransform,
+    computeBoxTransform,
+    onViewportMetrics,
+    stopAnimation,
+  ]);
 
   // Execute cameraTarget animation requests from App (zone jumps, episode fit, popover panning)
   useEffect(() => {
     if (!cameraTarget || !didInitialFitRef.current) return;
-    const dest = computeBoxTransform(
-      cameraTarget.box,
-      vpSize.width,
-      vpSize.height,
-      {
-        minScale: cameraTarget.minScale,
-        maxScale: cameraTarget.maxScale,
-        biasX: cameraTarget.biasX,
-        biasY: cameraTarget.biasY,
-      }
-    );
+    const { width: vw, height: vh } = vpSizeRef.current;
+    const dest = computeBoxTransform(cameraTarget.box, vw, vh, {
+      minScale: cameraTarget.minScale,
+      maxScale: cameraTarget.maxScale,
+      biasX: cameraTarget.biasX,
+      biasY: cameraTarget.biasY,
+    });
     animateTo(dest);
-  }, [cameraTarget, vpSize.width, vpSize.height, computeBoxTransform, animateTo]);
+  }, [cameraTarget, computeBoxTransform, animateTo]);
 
   const zoomAt = useCallback(
-    (factor: number, clientX?: number, clientY?: number) => {
+    (
+      factor: number,
+      clientX?: number,
+      clientY?: number,
+      animated = false
+    ) => {
       stopAnimation();
       const el = viewportRef.current;
       const rect = el?.getBoundingClientRect();
-      const vw = rect?.width ?? vpSize.width;
-      const vh = rect?.height ?? vpSize.height;
+      const vw = rect?.width ?? vpSizeRef.current.width;
+      const vh = rect?.height ?? vpSizeRef.current.height;
       const cx = clientX !== undefined && rect ? clientX - rect.left : vw / 2;
       const cy = clientY !== undefined && rect ? clientY - rect.top : vh / 2;
 
-      setTransform((prev) => {
-        const minScale = Math.max(0.24, Math.min(vw / 2650, vh / 1780));
-        const nextScale = Math.min(1.85, Math.max(minScale, prev.scale * factor));
-        const ratio = nextScale / prev.scale;
-        return clampTransform(
-          {
-            scale: nextScale,
-            x: cx - (cx - prev.x) * ratio,
-            y: cy - (cy - prev.y) * ratio,
-          },
-          vw,
-          vh
-        );
-      });
+      const prev = transformRef.current;
+      const minScale = getMinScale(vw, vh);
+      const nextScale = Math.min(2.1, Math.max(minScale, prev.scale * factor));
+      const ratio = nextScale / prev.scale;
+      const dest = clampTransform(
+        {
+          scale: nextScale,
+          x: cx - (cx - prev.x) * ratio,
+          y: cy - (cy - prev.y) * ratio,
+        },
+        vw,
+        vh
+      );
+      if (animated) {
+        animateTo(dest, 280);
+      } else {
+        applyCamera(dest);
+      }
     },
-    [clampTransform, stopAnimation, vpSize.height, vpSize.width]
+    [animateTo, applyCamera, clampTransform, getMinScale, stopAnimation]
   );
 
-  // Non-passive cursor-centered wheel zoom
+  // Smooth exponential cursor-anchored wheel & trackpad pinch zoom
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.11 : 0.9;
-      zoomAt(factor, e.clientX, e.clientY);
+      const rawDelta =
+        e.deltaMode === 1
+          ? e.deltaY * 18
+          : e.deltaMode === 2
+            ? e.deltaY * 120
+            : e.deltaY;
+      const clampedDelta = Math.max(-220, Math.min(220, rawDelta));
+      const sensitivity = e.ctrlKey ? 0.0095 : 0.0018;
+      const factor = Math.exp(-clampedDelta * sensitivity);
+      zoomAt(factor, e.clientX, e.clientY, false);
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
@@ -311,9 +481,12 @@ export function WorldMapCanvas({
   const stagePartition = useMemo(() => {
     const autoUnfoldAll =
       (hasFilters && events.length > 0 && events.length <= 18) ||
-      transform.scale >= 1.24;
+      autoUnfoldZoom;
 
-    const stacks: { stage: (typeof WORLD_STAGES)[number]; stageEvents: StoryEvent[] }[] = [];
+    const stacks: {
+      stage: (typeof WORLD_STAGES)[number];
+      stageEvents: StoryEvent[];
+    }[] = [];
     const unfoldedByEvent = new Map<string, UnfoldedItem>();
 
     // Index matched chronological steps (1..N)
@@ -337,7 +510,7 @@ export function WorldMapCanvas({
         const positions = computeUnfoldedPinPositions(
           stage,
           stageEvents,
-          transform.scale
+          spreadTier
         );
         for (const p of positions) {
           unfoldedByEvent.set(p.event.id, {
@@ -362,7 +535,14 @@ export function WorldMapCanvas({
     }
 
     return { stacks, unfoldedOrdered };
-  }, [events, hasFilters, expandedStageId, selectedEventId, transform.scale]);
+  }, [
+    events,
+    hasFilters,
+    expandedStageId,
+    selectedEventId,
+    autoUnfoldZoom,
+    spreadTier,
+  ]);
 
   // Draw chronological stitch route ① → ② → ③ when focused on <= 12 scenes
   const showStitchPath =
@@ -399,16 +579,37 @@ export function WorldMapCanvas({
     return segs;
   }, [showStitchPath, stagePartition.unfoldedOrdered]);
 
-  // Subtle overview zone labels placed strictly in clean washi margins
-  const ZONE_LABEL_COORDS: { zone: Exclude<WorldZone, "all">; x: number; y: number }[] = [
-    { zone: "arcade", x: 1120, y: 120 },
-    { zone: "kamogawa", x: 1930, y: 120 },
-    { zone: "school", x: 2070, y: 1525 },
-    { zone: "station", x: 360, y: 1525 },
-  ];
+  // Stages illuminated when user hovers an episode pill in the bottom filmstrip
+  const previewStageIds = useMemo(() => {
+    if (!previewEpisodeId) return null;
+    const set = new Set<string>();
+    for (const ev of events) {
+      if (ev.episodeId === previewEpisodeId) {
+        set.add(ev.worldStageId);
+      }
+    }
+    return set;
+  }, [events, previewEpisodeId]);
 
-  // Quiet overview reference labels shown cleanly on non-postcards/stations if stack not obscuring
   const showEmptyOverlay = events.length === 0 && totalEventsCount > 0;
+
+  const initPinchFromPointers = () => {
+    const pts = Array.from(pointersRef.current.values());
+    if (pts.length < 2) return;
+    const [p1, p2] = pts;
+    const rect = viewportRef.current?.getBoundingClientRect();
+    const left = rect?.left ?? 0;
+    const top = rect?.top ?? 0;
+    const midX = (p1.x + p2.x) / 2 - left;
+    const midY = (p1.y + p2.y) / 2 - top;
+    const cur = transformRef.current;
+    pinchRef.current = {
+      startDist: Math.max(12, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+      startScale: cur.scale,
+      worldMidX: (midX - cur.x) / cur.scale,
+      worldMidY: (midY - cur.y) / cur.scale,
+    };
+  };
 
   return (
     <div
@@ -416,66 +617,171 @@ export function WorldMapCanvas({
       className="tamako-world-viewport"
       role="region"
       aria-label={ui.mapRegionAria}
+      onDoubleClick={(e) => {
+        if ((e.target as HTMLElement).closest("button")) return;
+        zoomAt(1.5, e.clientX, e.clientY, true);
+      }}
       onPointerDown={(e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
         if ((e.target as HTMLElement).closest("button")) return;
         stopAnimation();
-        dragRef.current = {
-          active: true,
-          moved: false,
-          startX: e.clientX,
-          startY: e.clientY,
-          originX: transformRef.current.x,
-          originY: transformRef.current.y,
-        };
+
+        pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
         (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+
+        if (pointersRef.current.size === 1) {
+          const now = performance.now();
+          velocitySamplesRef.current = [{ x: e.clientX, y: e.clientY, t: now }];
+          dragRef.current = {
+            active: true,
+            moved: false,
+            wasPinch: false,
+            startX: e.clientX,
+            startY: e.clientY,
+            originX: transformRef.current.x,
+            originY: transformRef.current.y,
+          };
+          viewportRef.current?.classList.add("is-dragging");
+        } else if (pointersRef.current.size === 2) {
+          dragRef.current.wasPinch = true;
+          dragRef.current.moved = true;
+          velocitySamplesRef.current = [];
+          initPinchFromPointers();
+        }
       }}
       onPointerMove={(e) => {
+        if (!pointersRef.current.has(e.pointerId)) return;
+        pointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        const { width: vw, height: vh } = vpSizeRef.current;
+
+        if (pointersRef.current.size >= 2) {
+          const [p1, p2] = Array.from(pointersRef.current.values());
+          const rect = viewportRef.current?.getBoundingClientRect();
+          const midX = (p1.x + p2.x) / 2 - (rect?.left ?? 0);
+          const midY = (p1.y + p2.y) / 2 - (rect?.top ?? 0);
+          const dist = Math.max(12, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+          const minScale = getMinScale(vw, vh);
+          const nextScale = Math.min(
+            2.1,
+            Math.max(
+              minScale,
+              pinchRef.current.startScale * (dist / pinchRef.current.startDist)
+            )
+          );
+          applyCamera(
+            clampTransform(
+              {
+                scale: nextScale,
+                x: midX - pinchRef.current.worldMidX * nextScale,
+                y: midY - pinchRef.current.worldMidY * nextScale,
+              },
+              vw,
+              vh
+            )
+          );
+          return;
+        }
+
         if (!dragRef.current.active) return;
         const dx = e.clientX - dragRef.current.startX;
         const dy = e.clientY - dragRef.current.startY;
-        if (Math.hypot(dx, dy) > 4) {
+        if (!dragRef.current.moved && Math.hypot(dx, dy) > 4) {
           dragRef.current.moved = true;
         }
-        setTransform(
+
+        const now = performance.now();
+        const samples = velocitySamplesRef.current;
+        samples.push({ x: e.clientX, y: e.clientY, t: now });
+        while (samples.length > 2 && now - samples[0].t > 95) {
+          samples.shift();
+        }
+
+        applyCamera(
           clampTransform(
             {
               scale: transformRef.current.scale,
               x: dragRef.current.originX + dx,
               y: dragRef.current.originY + dy,
             },
-            vpSize.width,
-            vpSize.height
+            vw,
+            vh
           )
         );
       }}
-      onPointerUp={() => {
-        const wasMoved = dragRef.current.moved;
-        dragRef.current.active = false;
-        if (!wasMoved) {
-          onClearSelection();
+      onPointerUp={(e) => {
+        if (!pointersRef.current.has(e.pointerId)) return;
+        pointersRef.current.delete(e.pointerId);
+
+        // Seamless transition from 2-finger pinch back to 1-finger pan
+        if (pointersRef.current.size === 1) {
+          const [remaining] = Array.from(pointersRef.current.values());
+          dragRef.current.startX = remaining.x;
+          dragRef.current.startY = remaining.y;
+          dragRef.current.originX = transformRef.current.x;
+          dragRef.current.originY = transformRef.current.y;
+          velocitySamplesRef.current = [
+            { x: remaining.x, y: remaining.y, t: performance.now() },
+          ];
+          return;
+        }
+
+        if (pointersRef.current.size === 0) {
+          viewportRef.current?.classList.remove("is-dragging");
+          const wasMoved = dragRef.current.moved;
+          const wasPinch = dragRef.current.wasPinch;
+          dragRef.current.active = false;
+
+          if (!wasMoved && !wasPinch) {
+            onClearSelection();
+            return;
+          }
+
+          if (wasMoved && !wasPinch) {
+            const now = performance.now();
+            const samples = velocitySamplesRef.current.filter(
+              (s) => now - s.t <= 95
+            );
+            if (samples.length >= 2) {
+              const first = samples[0];
+              const last = samples[samples.length - 1];
+              const dt = last.t - first.t;
+              if (dt >= 6) {
+                let vx = (last.x - first.x) / dt;
+                let vy = (last.y - first.y) / dt;
+                const speed = Math.hypot(vx, vy);
+                if (speed > 3.4) {
+                  vx = (vx / speed) * 3.4;
+                  vy = (vy / speed) * 3.4;
+                }
+                if (speed > 0.08) {
+                  startInertia(vx, vy);
+                }
+              }
+            }
+          }
+          velocitySamplesRef.current = [];
         }
       }}
-      onPointerCancel={() => {
-        dragRef.current.active = false;
+      onPointerCancel={(e) => {
+        pointersRef.current.delete(e.pointerId);
+        if (pointersRef.current.size === 0) {
+          dragRef.current.active = false;
+          velocitySamplesRef.current = [];
+          viewportRef.current?.classList.remove("is-dragging");
+        }
       }}
     >
-      {/* Layer 1: Transformed 2400x1600 2.5D Illustrated Artwork + Crisp Vector Stitch Paths */}
+      {/* Layer 1: GPU-Transformed 2400x1600 Official-Style Schematic SVG Plane */}
       <div
+        ref={planeRef}
         className="tamako-world-plane"
         style={{
           width: `${WORLD_WIDTH}px`,
           height: `${WORLD_HEIGHT}px`,
-          transform: `translate(${transform.x}px, ${transform.y}px) scale(${transform.scale})`,
         }}
       >
-        <img
-          className="tamako-world-art"
-          src="/images/map/tamako-world-25d.webp"
-          alt=""
-          width={WORLD_WIDTH}
-          height={WORLD_HEIGHT}
-          draggable={false}
-        />
+        <TamakoSchematicMap width={WORLD_WIDTH} height={WORLD_HEIGHT} />
 
         <svg
           className="tamako-world-svg"
@@ -498,18 +804,7 @@ export function WorldMapCanvas({
             </marker>
           </defs>
 
-          {/* Subtle Paper-Cup Red String between Tamaya 2F & Oojiya 2F */}
-          <path
-            d="M 1405 685 Q 1345 865 1410 995"
-            fill="none"
-            stroke="#BF3B5E"
-            strokeOpacity="0.6"
-            strokeWidth="3.2"
-            strokeDasharray="6 5"
-            strokeLinecap="round"
-          />
-
-          {/* Soft gold leader lines connecting fanned-out scenes back to their painted shop/bridge */}
+          {/* Soft gold leader lines connecting fanned-out scenes back to their stage */}
           {stagePartition.unfoldedOrdered.map((item) => {
             const dist = Math.hypot(
               item.x - item.anchorX,
@@ -572,41 +867,35 @@ export function WorldMapCanvas({
             </g>
           ))}
         </svg>
-
-        {/* Subtle Illustrated Region Ribbons on Washi Margins */}
-        {ZONE_LABEL_COORDS.map(({ zone, x, y }) => (
-          <div
-            key={zone}
-            className="tamako-world-caption"
-            style={{ left: `${x}px`, top: `${y}px` }}
-            aria-hidden="true"
-          >
-            {ui.zoneCaptions[zone]}
-          </div>
-        ))}
       </div>
 
-      {/* Layer 2: Crisp 1:1 Screen-Space Interactive Pin Layer */}
-      <div className="tamako-pin-layer">
-        {/* Stage Polaroid Stacks (collapsed overview state) */}
+      {/* Layer 2: GPU-Locked 1:1 Crisp Screen-Space Interactive Pin Layer */}
+      <div ref={pinLayerRef} className="tamako-pin-layer">
+        {/* Official-Style Circular Stamp Pins (collapsed overview state: zero obscured shop labels!) */}
         {stagePartition.stacks.map(({ stage, stageEvents }) => {
-          const sx = transform.x + stage.worldCoord!.x * transform.scale;
-          const sy = transform.y + stage.worldCoord!.y * transform.scale;
+          const wx = stage.worldCoord!.x;
+          const wy = stage.worldCoord!.y;
           const leadEvent = stageEvents[0];
           const locText = tLoc(stage);
-          const shortName = locText.name
-            .replace(/（.*?）|\(.*?\)/g, "")
-            .replace(/^[「『]|[」』]$/g, "")
-            .trim();
           const hasMulti = stageEvents.length > 1;
+          const pinKey = `stack-${stage.id}`;
+          const isPreviewMatch = previewStageIds
+            ? previewStageIds.has(stage.id)
+            : false;
+          const isPreviewDim = previewStageIds ? !isPreviewMatch : false;
+
+          const isNorthEdge = wy < 360;
+
           return (
             <button
-              key={`stack-${stage.id}`}
+              key={pinKey}
+              ref={(el) => registerPinNode(pinKey, wx, wy, el)}
               type="button"
               className={`tamako-pin-stack tamako-tone-${stage.tone}${
                 hasMulti ? " is-multi" : ""
-              }`}
-              style={{ left: `${sx}px`, top: `${sy}px` }}
+              }${isNorthEdge ? " is-peek-below" : ""}${
+                isPreviewMatch ? " is-ep-highlight" : ""
+              }${isPreviewDim ? " is-ep-dim" : ""}`}
               aria-label={ui.stackPinAria(locText.name, stageEvents.length)}
               onClick={(e) => {
                 e.stopPropagation();
@@ -617,18 +906,32 @@ export function WorldMapCanvas({
                 }
               }}
             >
-              <span className="tamako-pin-stack-frame">
-                <img
-                  src={leadEvent.stillUrl}
-                  alt=""
-                  loading="eager"
-                  decoding="async"
-                />
-                {hasMulti && (
-                  <span className="tamako-pin-count">×{stageEvents.length}</span>
-                )}
+              <span className="tamako-pin-inner">
+                <span className="tamako-stamp-medal">
+                  <span className="tamako-stamp-ring">
+                    <SceneIcon kind={leadEvent.icon} size={18} />
+                  </span>
+                  <span className="tamako-pin-count">{stageEvents.length}</span>
+                </span>
               </span>
-              <span className="tamako-pin-nameplate">{shortName}</span>
+
+              {/* Washi Photo Peek Card on Hover / Keyboard Focus */}
+              <span className="tamako-stamp-peek" aria-hidden="true">
+                <span className="tamako-stamp-peek-photo">
+                  <img
+                    src={stage.imageUrl || leadEvent.stillUrl}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </span>
+                <strong className="tamako-stamp-peek-title">
+                  {locText.name}
+                </strong>
+                <small className="tamako-stamp-peek-sub">
+                  {ui.epTooltipScenes(stageEvents.length)}
+                </small>
+              </span>
             </button>
           );
         })}
@@ -636,21 +939,27 @@ export function WorldMapCanvas({
         {/* Unfolded Polaroid Scene Pins */}
         {stagePartition.unfoldedOrdered.map((item) => {
           const { event, stepNum, x, y } = item;
-          const sx = transform.x + x * transform.scale;
-          const sy = transform.y + y * transform.scale;
           const isSelected = event.id === selectedEventId;
           const evText = tEvent(event);
           const ep = EPISODE_MAP[event.episodeId];
-          const epTag = ui.epShortTags[event.episodeId] ?? (ep ? tEp(ep).shortLabel : "");
+          const epTag =
+            ui.epShortTags[event.episodeId] ?? (ep ? tEp(ep).shortLabel : "");
+          const pinKey = `scene-${event.id}`;
+          const isPreviewMatch = previewEpisodeId
+            ? event.episodeId === previewEpisodeId
+            : false;
+          const isPreviewDim = previewEpisodeId ? !isPreviewMatch : false;
 
           return (
             <button
-              key={`scene-${event.id}`}
+              key={pinKey}
+              ref={(el) => registerPinNode(pinKey, x, y, el)}
               type="button"
               className={`tamako-pin-scene tamako-tone-${event.tone}${
                 isSelected ? " is-selected" : ""
+              }${isPreviewMatch ? " is-ep-highlight" : ""}${
+                isPreviewDim ? " is-ep-dim" : ""
               }`}
-              style={{ left: `${sx}px`, top: `${sy}px` }}
               aria-pressed={isSelected}
               aria-label={ui.scenePinAria(
                 ep ? tEp(ep).shortLabel : epTag,
@@ -661,33 +970,35 @@ export function WorldMapCanvas({
                 onSelectEvent(event.id, { x, y });
               }}
             >
-              <span className="tamako-pin-polaroid">
-                <img
-                  src={event.stillUrl}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span className="tamako-pin-badge">
-                  <SceneIcon kind={event.icon} size={11} />
-                  <span>{showStitchPath ? `#${stepNum}` : epTag}</span>
+              <span className="tamako-pin-inner">
+                <span className="tamako-pin-polaroid">
+                  <img
+                    src={event.stillUrl}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span className="tamako-pin-badge">
+                    <SceneIcon kind={event.icon} size={11} />
+                    <span>{showStitchPath ? `#${stepNum}` : epTag}</span>
+                  </span>
+                  <span className="tamako-pin-avatars" aria-hidden="true">
+                    {event.characterIds.slice(0, 3).map((cid) => {
+                      const ch = CHARACTER_MAP[cid];
+                      if (!ch) return null;
+                      return (
+                        <img
+                          key={cid}
+                          src={ch.avatarUrl}
+                          alt=""
+                          title={tChar(ch).name}
+                        />
+                      );
+                    })}
+                  </span>
                 </span>
-                <span className="tamako-pin-avatars" aria-hidden="true">
-                  {event.characterIds.slice(0, 3).map((cid) => {
-                    const ch = CHARACTER_MAP[cid];
-                    if (!ch) return null;
-                    return (
-                      <img
-                        key={cid}
-                        src={ch.avatarUrl}
-                        alt=""
-                        title={tChar(ch).name}
-                      />
-                    );
-                  })}
-                </span>
+                <span className="tamako-pin-scene-caption">{evText.title}</span>
               </span>
-              <span className="tamako-pin-scene-caption">{evText.title}</span>
             </button>
           );
         })}
@@ -703,7 +1014,7 @@ export function WorldMapCanvas({
           type="button"
           className="tamako-zoom-btn"
           aria-label={ui.zoomInAria}
-          onClick={() => zoomAt(1.22)}
+          onClick={() => zoomAt(1.26, undefined, undefined, true)}
         >
           ＋
         </button>
@@ -711,7 +1022,7 @@ export function WorldMapCanvas({
           type="button"
           className="tamako-zoom-btn"
           aria-label={ui.zoomOutAria}
-          onClick={() => zoomAt(0.82)}
+          onClick={() => zoomAt(0.79, undefined, undefined, true)}
         >
           －
         </button>
@@ -721,11 +1032,12 @@ export function WorldMapCanvas({
           aria-label={ui.fitAllAria}
           onClick={() => {
             onExpandStage(null);
+            const { width: vw, height: vh } = vpSizeRef.current;
             animateTo(
               computeBoxTransform(
                 { x: 0, y: 0, w: WORLD_WIDTH, h: WORLD_HEIGHT },
-                vpSize.width,
-                vpSize.height,
+                vw,
+                vh,
                 { maxScale: 0.95 }
               )
             );
@@ -749,7 +1061,7 @@ export function WorldMapCanvas({
         </div>
       )}
 
-      {/* Attribution Micro Pill (non-obstructive bottom-right corner) */}
+      {/* Attribution Micro Pill */}
       <span className="tamako-credit-pill">
         ©京都アニメーション／うさぎ山商店街
       </span>
@@ -759,7 +1071,7 @@ export function WorldMapCanvas({
 
 /**
  * Resolves the active unfolded (x, y) world coordinate for a given eventId
- * given the currently filtered event list so parent camera & popover agree identically.
+ * using the exact quantized spread tier as WorldMapCanvas.
  */
 export function resolveEventWorldCoord(
   filteredEvents: StoryEvent[],
@@ -771,7 +1083,11 @@ export function resolveEventWorldCoord(
   const stage = LOCATION_MAP[ev.worldStageId];
   if (!stage?.worldCoord) return null;
   const stageEvents = getStageEvents(filteredEvents, stage.id);
-  const positions = computeUnfoldedPinPositions(stage, stageEvents, viewScale);
+  const positions = computeUnfoldedPinPositions(
+    stage,
+    stageEvents,
+    quantizeSpreadTier(viewScale)
+  );
   const hit = positions.find((p) => p.event.id === eventId);
   return hit ? { x: hit.x, y: hit.y } : stage.worldCoord;
 }

@@ -8,6 +8,7 @@ export function EpisodeTimelineBar({
   activeSceneIndex,
   totalFilteredScenes,
   onSelectEpisode,
+  onHoverEpisode,
   onPrevScene,
   onNextScene,
 }: {
@@ -16,11 +17,17 @@ export function EpisodeTimelineBar({
   activeSceneIndex: number;
   totalFilteredScenes: number;
   onSelectEpisode: (epId: string | null) => void;
+  onHoverEpisode?: (epId: string | null) => void;
   onPrevScene: () => void;
   onNextScene: () => void;
 }) {
   const { ui, tEp } = useI18n();
   const [hoveredEpId, setHoveredEpId] = useState<string | null>(null);
+
+  const updateHover = (nextId: string | null) => {
+    setHoveredEpId(nextId);
+    onHoverEpisode?.(nextId);
+  };
 
   const hoveredEp = hoveredEpId
     ? EPISODES.find((e) => e.id === hoveredEpId) ?? null
@@ -72,10 +79,14 @@ export function EpisodeTimelineBar({
                 }`}
                 aria-pressed={pressed}
                 aria-label={`${epText.shortLabel}: ${epText.title} (${ui.epTooltipScenes(count)})`}
-                onMouseEnter={() => setHoveredEpId(ep.id)}
-                onMouseLeave={() => setHoveredEpId((cur) => (cur === ep.id ? null : cur))}
-                onFocus={() => setHoveredEpId(ep.id)}
-                onBlur={() => setHoveredEpId((cur) => (cur === ep.id ? null : cur))}
+                onMouseEnter={() => updateHover(ep.id)}
+                onMouseLeave={() => {
+                  if (hoveredEpId === ep.id) updateHover(null);
+                }}
+                onFocus={() => updateHover(ep.id)}
+                onBlur={() => {
+                  if (hoveredEpId === ep.id) updateHover(null);
+                }}
                 onClick={() => {
                   onSelectEpisode(pressed ? null : ep.id);
                 }}
